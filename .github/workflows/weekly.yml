@@ -1,23 +1,38 @@
 # Weekly discovery-engine run: collect the newest Play reviews, rerun every stage, publish the page.
-# Lives in a PUBLIC GitHub repo created by the PM on his personal account. Contains only public data.
+# Public repo, public data only. Runs every Monday 09:00 IST, or on demand (Actions -> Run workflow).
 name: weekly-discovery-run
 on:
   schedule:
-    - cron: "30 3 * * 1"   # every Monday 09:00 IST
-  workflow_dispatch: {}     # "Run workflow" button, so evaluators can trigger it
+    - cron: "30 3 * * 1"
+  workflow_dispatch: {}
 permissions:
   contents: write
   pages: write
   id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install google-play-scraper scikit-learn numpy openpyxl requests
       - run: python discovery_engine/run_engine.py --collect
+      - name: Save newly collected reviews and results to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discovery_engine/data discovery_engine/site
+          git diff --cached --quiet || git commit -m "Weekly run $(date -u +%Y-%m-%d)"
+          git push
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: discovery_engine/site }
-      - uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v4
