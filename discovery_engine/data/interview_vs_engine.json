@@ -1,16 +1,16 @@
 {
  "I1 first service decides / hop to other app": {
-  "uc_items_raw": 198,
+  "uc_items_raw": 204,
   "uc_play_raw_share_pct": 1.31,
-  "uc_play_weighted_share_pct": 0.23,
+  "uc_play_weighted_share_pct": 0.24,
   "play_matches_by_star": {
-   "1": 183,
+   "1": 188,
    "2": 18,
    "3": 6,
-   "4": 2,
+   "4": 3,
    "5": 10
   },
-  "share_of_play_matches_4_5_star_pct": 5.5,
+  "share_of_play_matches_4_5_star_pct": 5.8,
   "need_talk_items": 132,
   "switcher_items": 16,
   "quotes": [
@@ -37,17 +37,17 @@
   ]
  },
  "I2 pro offers direct contact / go direct": {
-  "uc_items_raw": 44,
+  "uc_items_raw": 46,
   "uc_play_raw_share_pct": 0.25,
   "uc_play_weighted_share_pct": 0.05,
   "play_matches_by_star": {
-   "1": 28,
+   "1": 30,
    "2": 7,
    "3": 3,
    "4": 1,
    "5": 2
   },
-  "share_of_play_matches_4_5_star_pct": 7.3,
+  "share_of_play_matches_4_5_star_pct": 7.0,
   "need_talk_items": 14,
   "switcher_items": 1,
   "quotes": [
@@ -74,11 +74,11 @@
   ]
  },
  "I3 no-show / pro busy with another booking": {
-  "uc_items_raw": 213,
-  "uc_play_raw_share_pct": 1.53,
+  "uc_items_raw": 214,
+  "uc_play_raw_share_pct": 1.49,
   "uc_play_weighted_share_pct": 0.2,
   "play_matches_by_star": {
-   "1": 210,
+   "1": 211,
    "2": 28,
    "3": 9,
    "4": 7,
@@ -111,17 +111,17 @@
   ]
  },
  "I4 different pro each time / want the same pro": {
-  "uc_items_raw": 68,
+  "uc_items_raw": 70,
   "uc_play_raw_share_pct": 0.48,
   "uc_play_weighted_share_pct": 0.1,
   "play_matches_by_star": {
-   "1": 60,
+   "1": 62,
    "2": 9,
    "3": 5,
    "4": 1,
    "5": 5
   },
-  "share_of_play_matches_4_5_star_pct": 7.5,
+  "share_of_play_matches_4_5_star_pct": 7.3,
   "need_talk_items": 29,
   "switcher_items": 0,
   "quotes": [
@@ -138,7 +138,7 @@
    {
     "source": "trustpilot",
     "rating": 1,
-    "text": "Horrible quality of the massage people Horrible quality of the massage people they send . Most of them not trained at all just random ppl sent. Quality has completely gone down . One of the lady got the bed which was torn n eaten by rats. H"
+    "text": "They have no discipline They have no discipline They have cancelled my regular booking claiming that it’s a public holiday. I tried to book the same professional on their instant booking and it worked. They have no discipline at all with ti"
    },
    {
     "source": "trustpilot",
@@ -148,11 +148,11 @@
   ]
  },
  "I5 repair made worse / unit damaged": {
-  "uc_items_raw": 214,
-  "uc_play_raw_share_pct": 1.15,
+  "uc_items_raw": 218,
+  "uc_play_raw_share_pct": 1.14,
   "uc_play_weighted_share_pct": 0.15,
   "play_matches_by_star": {
-   "1": 175,
+   "1": 179,
    "2": 7,
    "3": 4,
    "4": 3,

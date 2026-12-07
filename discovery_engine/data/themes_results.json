@@ -1,99 +1,99 @@
 {
  "n": {
-  "uc_customer": 16094,
-  "uc_play": 15774
+  "uc_customer": 16503,
+  "uc_play": 16183
  },
  "themes": [
   {
    "theme": "Support / chatbot",
-   "uc_items": 1507,
-   "raw_pct": 9.05,
-   "weighted_pct": 1.57,
+   "uc_items": 1541,
+   "raw_pct": 9.03,
+   "weighted_pct": 1.58,
    "pct_matches_4_5_star": 5.7
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 417,
+   "uc_items": 427,
    "raw_pct": 2.58,
-   "weighted_pct": 0.99,
+   "weighted_pct": 1.0,
    "pct_matches_4_5_star": 18.9
   },
   {
    "theme": "Praise for a named/specific pro",
-   "uc_items": 78,
-   "raw_pct": 0.49,
-   "weighted_pct": 0.86,
-   "pct_matches_4_5_star": 98.7
+   "uc_items": 84,
+   "raw_pct": 0.52,
+   "weighted_pct": 0.88,
+   "pct_matches_4_5_star": 96.4
   },
   {
    "theme": "No-show / late / pro cancelled",
-   "uc_items": 669,
-   "raw_pct": 3.99,
-   "weighted_pct": 0.7,
+   "uc_items": 678,
+   "raw_pct": 3.94,
+   "weighted_pct": 0.69,
    "pct_matches_4_5_star": 6.0
   },
   {
    "theme": "Refund / cancellation fee",
-   "uc_items": 652,
+   "uc_items": 667,
    "raw_pct": 3.85,
-   "weighted_pct": 0.51,
+   "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.5
   },
   {
    "theme": "Pro behaviour (rude/unprofessional)",
-   "uc_items": 471,
-   "raw_pct": 2.76,
+   "uc_items": 478,
+   "raw_pct": 2.74,
    "weighted_pct": 0.49,
-   "pct_matches_4_5_star": 6.0
+   "pct_matches_4_5_star": 6.1
   },
   {
    "theme": "Recurring / regular use",
-   "uc_items": 177,
-   "raw_pct": 1.02,
-   "weighted_pct": 0.45,
-   "pct_matches_4_5_star": 21.1
+   "uc_items": 184,
+   "raw_pct": 1.04,
+   "weighted_pct": 0.48,
+   "pct_matches_4_5_star": 22.0
   },
   {
    "theme": "Overcharging / upsell / parts",
-   "uc_items": 299,
-   "raw_pct": 1.81,
-   "weighted_pct": 0.33,
-   "pct_matches_4_5_star": 6.3
+   "uc_items": 309,
+   "raw_pct": 1.82,
+   "weighted_pct": 0.36,
+   "pct_matches_4_5_star": 7.1
   },
   {
    "theme": "Damage during service",
-   "uc_items": 295,
+   "uc_items": 302,
    "raw_pct": 1.64,
    "weighted_pct": 0.32,
-   "pct_matches_4_5_star": 6.9
+   "pct_matches_4_5_star": 7.1
   },
   {
    "theme": "Safety / trust in the home",
-   "uc_items": 146,
-   "raw_pct": 0.79,
+   "uc_items": 149,
+   "raw_pct": 0.78,
    "weighted_pct": 0.26,
-   "pct_matches_4_5_star": 15.3
+   "pct_matches_4_5_star": 15.0
   },
   {
    "theme": "Poor or incomplete work",
-   "uc_items": 277,
-   "raw_pct": 1.66,
-   "weighted_pct": 0.16,
-   "pct_matches_4_5_star": 1.1
+   "uc_items": 281,
+   "raw_pct": 1.64,
+   "weighted_pct": 0.17,
+   "pct_matches_4_5_star": 1.5
   },
   {
    "theme": "Same pro / continuity",
-   "uc_items": 67,
-   "raw_pct": 0.39,
-   "weighted_pct": 0.1,
-   "pct_matches_4_5_star": 9.7
+   "uc_items": 69,
+   "raw_pct": 0.4,
+   "weighted_pct": 0.09,
+   "pct_matches_4_5_star": 9.4
   },
   {
    "theme": "Pro skill / training",
-   "uc_items": 105,
-   "raw_pct": 0.61,
+   "uc_items": 109,
+   "raw_pct": 0.62,
    "weighted_pct": 0.08,
-   "pct_matches_4_5_star": 3.1
+   "pct_matches_4_5_star": 3.0
   },
   {
    "theme": "Go direct to the pro",
@@ -108,13 +108,13 @@
    "where": "Local person / local technician",
    "need_talk": 22,
    "competitor_reviews_mentioning_uc": 1,
-   "uc_customers": 70
+   "uc_customers": 71
   },
   {
    "where": "Society / WhatsApp / building group",
    "need_talk": 78,
    "competitor_reviews_mentioning_uc": 2,
-   "uc_customers": 25
+   "uc_customers": 26
   },
   {
    "where": "Friends / family / neighbours",
@@ -126,7 +126,7 @@
    "where": "Another app",
    "need_talk": 365,
    "competitor_reviews_mentioning_uc": 14,
-   "uc_customers": 152
+   "uc_customers": 153
   },
   {
    "where": "Brand's own service centre",
@@ -143,106 +143,106 @@
  ],
  "by_category_pct_of_items": {
   "salon/beauty": {
-   "items": 321,
-   "No-show / late / pro cancelled": 12.5,
+   "items": 323,
+   "No-show / late / pro cancelled": 12.4,
    "Poor or incomplete work": 3.7,
    "Damage during service": 1.2,
    "Overcharging / upsell / parts": 1.2,
    "Support / chatbot": 12.1,
-   "Refund / cancellation fee": 7.8,
+   "Refund / cancellation fee": 7.7,
    "Pro behaviour (rude/unprofessional)": 9.3,
    "Safety / trust in the home": 1.9,
-   "Pro skill / training": 1.6,
+   "Pro skill / training": 1.5,
    "Price / expensive": 3.1,
    "Same pro / continuity": 2.2,
    "Go direct to the pro": 0.0,
-   "Praise for a named/specific pro": 1.9,
+   "Praise for a named/specific pro": 2.2,
    "Recurring / regular use": 5.0
   },
   "cleaning": {
-   "items": 1133,
-   "No-show / late / pro cancelled": 8.3,
-   "Poor or incomplete work": 5.8,
-   "Damage during service": 7.6,
-   "Overcharging / upsell / parts": 2.5,
-   "Support / chatbot": 11.8,
-   "Refund / cancellation fee": 7.2,
+   "items": 1158,
+   "No-show / late / pro cancelled": 8.2,
+   "Poor or incomplete work": 6.0,
+   "Damage during service": 7.5,
+   "Overcharging / upsell / parts": 2.6,
+   "Support / chatbot": 12.1,
+   "Refund / cancellation fee": 7.3,
    "Pro behaviour (rude/unprofessional)": 6.6,
    "Safety / trust in the home": 2.1,
    "Pro skill / training": 1.3,
    "Price / expensive": 2.8,
-   "Same pro / continuity": 0.8,
+   "Same pro / continuity": 0.9,
    "Go direct to the pro": 0.2,
-   "Praise for a named/specific pro": 1.4,
-   "Recurring / regular use": 4.3
+   "Praise for a named/specific pro": 1.5,
+   "Recurring / regular use": 4.4
   },
   "AC": {
-   "items": 795,
-   "No-show / late / pro cancelled": 8.3,
-   "Poor or incomplete work": 5.2,
+   "items": 801,
+   "No-show / late / pro cancelled": 8.2,
+   "Poor or incomplete work": 5.1,
    "Damage during service": 9.1,
-   "Overcharging / upsell / parts": 12.3,
+   "Overcharging / upsell / parts": 12.5,
    "Support / chatbot": 16.7,
-   "Refund / cancellation fee": 8.8,
+   "Refund / cancellation fee": 8.7,
    "Pro behaviour (rude/unprofessional)": 5.0,
    "Safety / trust in the home": 2.0,
    "Pro skill / training": 1.6,
    "Price / expensive": 2.1,
    "Same pro / continuity": 1.0,
    "Go direct to the pro": 0.6,
-   "Praise for a named/specific pro": 0.8,
+   "Praise for a named/specific pro": 0.7,
    "Recurring / regular use": 0.9
   },
   "appliance repair": {
-   "items": 644,
+   "items": 657,
    "No-show / late / pro cancelled": 8.4,
-   "Poor or incomplete work": 3.4,
+   "Poor or incomplete work": 3.3,
    "Damage during service": 8.4,
-   "Overcharging / upsell / parts": 6.2,
-   "Support / chatbot": 28.4,
-   "Refund / cancellation fee": 6.5,
-   "Pro behaviour (rude/unprofessional)": 6.1,
+   "Overcharging / upsell / parts": 6.1,
+   "Support / chatbot": 28.5,
+   "Refund / cancellation fee": 6.4,
+   "Pro behaviour (rude/unprofessional)": 5.9,
    "Safety / trust in the home": 2.6,
-   "Pro skill / training": 1.7,
-   "Price / expensive": 2.2,
-   "Same pro / continuity": 1.2,
+   "Pro skill / training": 2.0,
+   "Price / expensive": 2.1,
+   "Same pro / continuity": 1.4,
    "Go direct to the pro": 0.0,
-   "Praise for a named/specific pro": 0.3,
-   "Recurring / regular use": 1.6
+   "Praise for a named/specific pro": 0.5,
+   "Recurring / regular use": 1.7
   },
   "plumber/electrician/carpenter": {
-   "items": 334,
-   "No-show / late / pro cancelled": 7.8,
-   "Poor or incomplete work": 4.5,
-   "Damage during service": 7.5,
-   "Overcharging / upsell / parts": 5.4,
-   "Support / chatbot": 12.0,
-   "Refund / cancellation fee": 11.4,
-   "Pro behaviour (rude/unprofessional)": 7.5,
+   "items": 339,
+   "No-show / late / pro cancelled": 7.7,
+   "Poor or incomplete work": 4.4,
+   "Damage during service": 7.4,
+   "Overcharging / upsell / parts": 5.6,
+   "Support / chatbot": 11.8,
+   "Refund / cancellation fee": 11.8,
+   "Pro behaviour (rude/unprofessional)": 7.4,
    "Safety / trust in the home": 2.1,
-   "Pro skill / training": 4.2,
-   "Price / expensive": 3.9,
+   "Pro skill / training": 4.1,
+   "Price / expensive": 3.8,
    "Same pro / continuity": 0.3,
    "Go direct to the pro": 0.9,
    "Praise for a named/specific pro": 0.6,
    "Recurring / regular use": 2.1
   },
   "InstaHelp/maid": {
-   "items": 137,
-   "No-show / late / pro cancelled": 11.7,
-   "Poor or incomplete work": 1.5,
-   "Damage during service": 2.2,
-   "Overcharging / upsell / parts": 4.4,
-   "Support / chatbot": 8.0,
-   "Refund / cancellation fee": 8.8,
-   "Pro behaviour (rude/unprofessional)": 6.6,
-   "Safety / trust in the home": 3.6,
-   "Pro skill / training": 3.6,
-   "Price / expensive": 2.2,
-   "Same pro / continuity": 2.2,
+   "items": 141,
+   "No-show / late / pro cancelled": 12.1,
+   "Poor or incomplete work": 1.4,
+   "Damage during service": 2.1,
+   "Overcharging / upsell / parts": 4.3,
+   "Support / chatbot": 7.8,
+   "Refund / cancellation fee": 8.5,
+   "Pro behaviour (rude/unprofessional)": 7.1,
+   "Safety / trust in the home": 4.3,
+   "Pro skill / training": 3.5,
+   "Price / expensive": 2.1,
+   "Same pro / continuity": 2.8,
    "Go direct to the pro": 0.0,
    "Praise for a named/specific pro": 0.7,
-   "Recurring / regular use": 8.8
+   "Recurring / regular use": 8.5
   }
  }
 }

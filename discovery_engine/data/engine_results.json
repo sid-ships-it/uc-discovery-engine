@@ -27,7 +27,7 @@
  "results": {
   "went_wrong": {
    "no": {
-    "raw_pct": 62.3,
+    "raw_pct": 62.4,
     "weighted_pct": 92.0
    },
    "unclear": {
@@ -35,8 +35,8 @@
     "weighted_pct": 0.1
    },
    "yes": {
-    "raw_pct": 37.5,
-    "weighted_pct": 8.0
+    "raw_pct": 37.3,
+    "weighted_pct": 7.9
    }
   },
   "theme_group": {
@@ -49,15 +49,15 @@
     "weighted_pct": 3.6
    },
    "other": {
-    "raw_pct": 8.5,
+    "raw_pct": 8.4,
     "weighted_pct": 4.7
    },
    "praise (pro or platform)": {
-    "raw_pct": 54.7,
-    "weighted_pct": 87.0
+    "raw_pct": 54.9,
+    "weighted_pct": 86.9
    },
    "reliability (no-show/late/cancel)": {
-    "raw_pct": 12.4,
+    "raw_pct": 12.3,
     "weighted_pct": 2.2
    },
    "support": {
@@ -65,14 +65,14 @@
     "weighted_pct": 0.6
    },
    "work quality": {
-    "raw_pct": 9.5,
+    "raw_pct": 9.4,
     "weighted_pct": 2.0
    }
   },
   "signals": {
    "wants_same_pro": {
-    "uc_items": 67,
-    "weighted_pct_all": 0.1,
+    "uc_items": 69,
+    "weighted_pct_all": 0.09,
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "go_direct": {
@@ -81,19 +81,19 @@
     "weighted_pct_when_nothing_went_wrong": 0.0
    },
    "praise_specific_pro": {
-    "uc_items": 37,
-    "weighted_pct_all": 0.42,
-    "weighted_pct_when_nothing_went_wrong": 0.44
+    "uc_items": 39,
+    "weighted_pct_all": 0.43,
+    "weighted_pct_when_nothing_went_wrong": 0.45
    },
    "expect_warranty_redo": {
-    "uc_items": 354,
-    "weighted_pct_all": 0.34,
-    "weighted_pct_when_nothing_went_wrong": 0.11
+    "uc_items": 360,
+    "weighted_pct_all": 0.33,
+    "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 656,
-    "weighted_pct_all": 1.04,
-    "weighted_pct_when_nothing_went_wrong": 0.51
+    "uc_items": 662,
+    "weighted_pct_all": 1.02,
+    "weighted_pct_when_nothing_went_wrong": 0.49
    },
    "trigger_season_festival": {
     "uc_items": 35,
@@ -101,9 +101,9 @@
     "weighted_pct_when_nothing_went_wrong": 0.03
    },
    "trigger_guests_event": {
-    "uc_items": 37,
+    "uc_items": 38,
     "weighted_pct_all": 0.05,
-    "weighted_pct_when_nothing_went_wrong": 0.03
+    "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "trigger_moving": {
     "uc_items": 29,
@@ -111,12 +111,12 @@
     "weighted_pct_when_nothing_went_wrong": 0.03
    },
    "turned_local": {
-    "uc_items": 65,
+    "uc_items": 66,
     "weighted_pct_all": 0.07,
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "turned_society": {
-    "uc_items": 18,
+    "uc_items": 19,
     "weighted_pct_all": 0.02,
     "weighted_pct_when_nothing_went_wrong": 0.01
    }
@@ -165,10 +165,10 @@
     "n": 2150
    },
    "2026-11": {
-    "AC": 0.7,
-    "deep/bathroom cleaning": 2.0,
-    "salon": 1.2,
-    "n": 1415
+    "AC": 0.9,
+    "deep/bathroom cleaning": 1.9,
+    "salon": 1.1,
+    "n": 1562
    }
   }
  }

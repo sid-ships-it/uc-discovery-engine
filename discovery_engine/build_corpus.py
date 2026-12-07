@@ -64,7 +64,7 @@ def rec(r, source, voice, **kw):
 rows, dropped = [], collections.Counter()
 
 # UC Play Store
-for f in ("play_store.jsonl", "play_store_expansion.jsonl"):
+for f in ("play_store.jsonl", "play_store_expansion.jsonl", "play_store_weekly.jsonl"):
     for r in load(f):
         rows.append(rec(r, "play_store", "uc_customer", sample_frame=r.get("sample_frame", "")))
 

@@ -12,7 +12,7 @@ import subprocess, sys, os, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 steps = []
 if "--collect" in sys.argv:
-    steps.append(["collect_stores.py"])
+    steps.append(["collect_weekly.py"])
 steps += [["build_corpus.py"], ["themes.py"], ["classify.py"], ["test_interview_findings.py"],
           ["score_golden.py"], ["score_golden.py", "--round2"], ["build_dashboard.py"]]
 log = []
