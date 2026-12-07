@@ -1,0 +1,187 @@
+{
+ "I1 first service decides / hop to other app": {
+  "uc_items_raw": 198,
+  "uc_play_raw_share_pct": 1.31,
+  "uc_play_weighted_share_pct": 0.23,
+  "play_matches_by_star": {
+   "1": 183,
+   "2": 18,
+   "3": 6,
+   "4": 2,
+   "5": 10
+  },
+  "share_of_play_matches_4_5_star_pct": 5.5,
+  "need_talk_items": 132,
+  "switcher_items": 16,
+  "quotes": [
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "Split AC Uninstallation - 2nos. Work was done neat and clean and in time by Ram Bachan. I recommend him for future works."
+   },
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "The most reliable app for everything - beauty, house help, everything. I have tried other apps but I end up coming back to UC only. No complaints!!!"
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "I never imagined I'd have to write a I never imagined I'd have to write a post like this, but my experience with Urban Company today has left me extremely disappointed. On 14th July 2026, I booked a Salon Luxe appointment for 5:30 PM. I spe"
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "Very bad experience with Urban Company Very bad experience with Urban Company washroom cleaning service. The cleaner barely cleaned anything — walls, corners, and many areas were left untouched. Even after repeatedly asking him to clean pro"
+   }
+  ]
+ },
+ "I2 pro offers direct contact / go direct": {
+  "uc_items_raw": 44,
+  "uc_play_raw_share_pct": 0.25,
+  "uc_play_weighted_share_pct": 0.05,
+  "play_matches_by_star": {
+   "1": 28,
+   "2": 7,
+   "3": 3,
+   "4": 1,
+   "5": 2
+  },
+  "share_of_play_matches_4_5_star_pct": 7.3,
+  "need_talk_items": 14,
+  "switcher_items": 1,
+  "quotes": [
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "App is good, but dont fall into lure of calling the technician privately without UC, there is a cheat plumber called \"Panjanathan Ramesh\" aka Plumber Handyman, around Velachery area, who will ask money for buying materials and wont answer p"
+   },
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "Awesome support from the urban company, the issue is with some technicians who want to defraud customers to earn extra commission and the company name gets spoiled. Employees build or break the company."
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "deficiency of service deficiency of service Subject: Complaint Regarding Deficient AC Servicing, Unauthorized Collection of Money, and Resulting Damage Dear Customer Support Team, I wish to lodge a formal complaint regarding the highly unsa"
+   },
+   {
+    "source": "reddit",
+    "rating": null,
+    "text": "Urban company men tried to harass us That sounds scary as hell. I'm glad you're safe. Tag UC on twitter and include photos and videos if you can and also tag major news outlets and digital media. For UC a few things I did when I lived alone"
+   }
+  ]
+ },
+ "I3 no-show / pro busy with another booking": {
+  "uc_items_raw": 213,
+  "uc_play_raw_share_pct": 1.53,
+  "uc_play_weighted_share_pct": 0.2,
+  "play_matches_by_star": {
+   "1": 210,
+   "2": 28,
+   "3": 9,
+   "4": 7,
+   "5": 1
+  },
+  "share_of_play_matches_4_5_star_pct": 3.1,
+  "need_talk_items": 126,
+  "switcher_items": 6,
+  "quotes": [
+   {
+    "source": "play_store",
+    "rating": 4,
+    "text": "very professional work done, very polite behaviour......but I had to reschedule an appointment as the earlier professional didn't come neither contacted and kept us waiting!"
+   },
+   {
+    "source": "play_store",
+    "rating": 4,
+    "text": "I booked him for 4:00 PM yesterday evening but he didn't come. He said if you call him, please call tomorrow morning because it will rain. He said okay but his way of speaking is not correct."
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "The person came for cleaning kitchen The person came for cleaning kitchen. Took the pics n said to get liquid n come back. He never came back. N cancelled the cleaning. Bad Service. Unprofessional team."
+   },
+   {
+    "source": "reddit",
+    "rating": null,
+    "text": "Booked a service for repair of my split air-conditioner. The mechanic came, disassembled the whole indoor unit, said a part is required and that he'll come back shortly. After waiting for a few hours I started calling him, didn't get a resp"
+   }
+  ]
+ },
+ "I4 different pro each time / want the same pro": {
+  "uc_items_raw": 68,
+  "uc_play_raw_share_pct": 0.48,
+  "uc_play_weighted_share_pct": 0.1,
+  "play_matches_by_star": {
+   "1": 60,
+   "2": 9,
+   "3": 5,
+   "4": 1,
+   "5": 5
+  },
+  "share_of_play_matches_4_5_star_pct": 7.5,
+  "need_talk_items": 29,
+  "switcher_items": 0,
+  "quotes": [
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "we prefer same person for next booking"
+   },
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "Reediting my review, since this time i am facing a weird problem. Few months i did repair microwave oven for which i paid extra for warranty. What i am observing is that the booking is not listed in the past booking. I need it since i am fa"
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "Horrible quality of the massage people Horrible quality of the massage people they send . Most of them not trained at all just random ppl sent. Quality has completely gone down . One of the lady got the bed which was torn n eaten by rats. H"
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "Very poorly managed. Very poorly managed. While the cleaners they send are usually fine, this is one very poorly managed company. I booked their ‘House Cleaning’ subscription service. For the first month they sent the same professional at m"
+   }
+  ]
+ },
+ "I5 repair made worse / unit damaged": {
+  "uc_items_raw": 214,
+  "uc_play_raw_share_pct": 1.15,
+  "uc_play_weighted_share_pct": 0.15,
+  "play_matches_by_star": {
+   "1": 175,
+   "2": 7,
+   "3": 4,
+   "4": 3,
+   "5": 3
+  },
+  "share_of_play_matches_4_5_star_pct": 3.1,
+  "need_talk_items": 60,
+  "switcher_items": 0,
+  "quotes": [
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "My washing machine’s spin cycle had not been working for the past two days. I called a technician from a nearby repair shop, and after checking the machine, he told me that the gearbox was damaged and that the repair would cost around ₹6,00"
+   },
+   {
+    "source": "play_store",
+    "rating": 5,
+    "text": "Excellent service from Urban Company. My Bosch Series 6 front-load washer had a heavy knocking noise. The technician accurately diagnosed a broken drum support and worn shock absorbers. Only the drum assembly was taken to the workshop for r"
+   },
+   {
+    "source": "reddit",
+    "rating": null,
+    "text": "Fan caught fire after urban company repair - Zero Accountability I booked a fan repair via Urban Company. A few days after the service, the fan caught fire and exploded while I was asleep last Friday. Luckily, I woke up in time to prevent s"
+   },
+   {
+    "source": "trustpilot",
+    "rating": 1,
+    "text": "they are like thief they are like thief , their technician make the appliance useless while service and then charge again. they sell parts at 3 times rate."
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+# Weekly discovery-engine run: collect the newest Play reviews, rerun every stage, publish the page.
+# Lives in a PUBLIC GitHub repo created by the PM on his personal account. Contains only public data.
+name: weekly-discovery-run
+on:
+  schedule:
+    - cron: "30 3 * * 1"   # every Monday 09:00 IST
+  workflow_dispatch: {}     # "Run workflow" button, so evaluators can trigger it
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install google-play-scraper scikit-learn numpy openpyxl requests
+      - run: python discovery_engine/run_engine.py --collect
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: discovery_engine/site }
+      - uses: actions/deploy-pages@v4

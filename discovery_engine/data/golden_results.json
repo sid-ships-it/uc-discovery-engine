@@ -1,0 +1,51 @@
+{
+ "status": "scored",
+ "labelled": 9,
+ "fields": {
+  "went_wrong (model)": {
+   "n": 9,
+   "agreement_pct": 89,
+   "kappa": 0.73,
+   "disagreements": [
+    {
+     "human": "no",
+     "engine": "yes",
+     "text": "uc is a timely help for me. so far whoever came for work did a fair job. Thanks uc."
+    }
+   ]
+  },
+  "theme group (model)": {
+   "n": 7,
+   "agreement_pct": 100,
+   "kappa": 1.0,
+   "disagreements": []
+  },
+  "wants_same_pro (rule)": {
+   "n": 7,
+   "agreement_pct": 86,
+   "kappa": 0.0,
+   "disagreements": [
+    {
+     "human": "yes",
+     "engine": "no",
+     "text": "Horrible Experience: Service personnel did the Deep clean service for kitchen chimney. However, It stopped working after 2 days. Booked for a revisit (warranty period of 7 days given). Now the service personnel is avoiding my call citing excuse of rainfall. Tried to reschedule, but system not allowe"
+    }
+   ]
+  },
+  "turned to local/society (rule)": {
+   "n": 7,
+   "agreement_pct": 100,
+   "kappa": NaN,
+   "disagreements": []
+  }
+ },
+ "scope_filter": {
+  "human_out_of_scope": 8,
+  "engine_caught": 6,
+  "engine_extra": 3,
+  "missed": [
+   "Most of its partners are from Urban Company, some boys came to this app after seeing the design from Urban Club, some people even supported their opposition and are running it too.",
+   "very bad service not apk also not working well i regret always for buying Livpure product my biggest mistake of 2025 is to purchase the product of Livpure"
+  ]
+ }
+}

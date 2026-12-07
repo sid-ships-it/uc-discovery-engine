@@ -1,0 +1,80 @@
+{
+ "status": "scored",
+ "labelled": 9,
+ "fields": {
+  "went_wrong (model)": {
+   "n": 9,
+   "agreement_pct": 100,
+   "kappa": NaN,
+   "disagreements": []
+  },
+  "theme group (model)": {
+   "n": 9,
+   "agreement_pct": 67,
+   "kappa": 0.5,
+   "disagreements": [
+    {
+     "human": "reliability (no-show/late/cancel)",
+     "engine": "support",
+     "text": "Struggling to Get My Water Purifier from Urban Company – No Support & Constant Delays! Hi everyone,\n\nI placed an order for a water purifier (Native M2) from Urban Company about 2 weeks ago, and it was supposed to be delivered by March 12th. However, there has been no delivery, and it's been over 6 d"
+    },
+    {
+     "human": "other",
+     "engine": "reliability (no-show/late/cancel)",
+     "text": "these guys have a strange algorithm running. I cancelled my booking for my washing machine repair as the technician they assigned did not have good reviews. I tried again and it shows no technican available in my location. I used a different login and slots are available through the day..pretty vind"
+    },
+    {
+     "human": "reliability (no-show/late/cancel)",
+     "engine": "work quality",
+     "text": "Experience is very much bad your technical staff is not giving proper information.If you are not able to repair LCD then why they are taking job . about my job after 10 days he told me that part is not available what is this place do something is good"
+    }
+   ]
+  },
+  "wants_same_pro (rule)": {
+   "n": 9,
+   "agreement_pct": 78,
+   "kappa": 0.0,
+   "disagreements": [
+    {
+     "human": "no",
+     "engine": "yes",
+     "text": "Don't use Urban Company in Dubai Don't use Urban Company in Dubai. Save yourself a serious headache. A friend recommended them with a warning: \"use at your own risk.\" We ignored the warning. First few cleanings were fine. Then the real Urban Company showed up. They started rescheduling our bookings "
+    },
+    {
+     "human": "no",
+     "engine": "yes",
+     "text": "worst installation service from urban company. I purchased a native purifier and they assigned a professional to install the purifier. but from last three days I am getting same professional assigned and he is not picking up call and when I am trying to contact agent and ai chat support will come an"
+    }
+   ]
+  },
+  "turned to local/society (rule)": {
+   "n": 9,
+   "agreement_pct": 89,
+   "kappa": 0.0,
+   "disagreements": [
+    {
+     "human": "no",
+     "engine": "yes",
+     "text": "Struggling to Get My Water Purifier from Urban Company – No Support & Constant Delays! Hi everyone,\n\nI placed an order for a water purifier (Native M2) from Urban Company about 2 weeks ago, and it was supposed to be delivered by March 12th. However, there has been no delivery, and it's been over 6 d"
+    }
+   ]
+  }
+ },
+ "scope_filter": {
+  "human_out_of_scope": 10,
+  "engine_caught": 0,
+  "engine_extra": 0,
+  "missed": [
+   "This is the pathetic service by NBH. Being such big brand, its really non customer centric.. I wish to give negative rating to the service and the company. Never gonna use no broker hood again. Rather",
+   "Unnecessary pressure to fill the gas, so that extra money can be taken from customer Unnecessary pressure to fill the gas, so that extra money can be taken from customer Last time when I got my AC ser",
+   "professional are very well trained and very good at work",
+   "Service is good but customer care number is not available for connecting.",
+   "Though my first experience with Urban company was extremely poor...later on they compensated for it... The guy who came for cleaning the mattress was well mannered and professional. He cleaned the mat",
+   "great service timely and easy installation from Mr Madhav Biradar. Thanks so much",
+   "I thank Urban Company for following up and completing the 2yr service on-time. Mr. Bosu, the service person, has done an excellent job replacing filters, cleaning and testing as a 2yr warranty renewal",
+   "Once I place an order I'm not able to see the details of the order that I have placed, all I know is a person is assigned and will reach my doorstep at this time.",
+   "Are We Paying for Moving Services or Just Paying for the App? Urban Company, JustDial, MagicBricks and Nobroker Under the Lens Urban Company has been the most consistent for me, though not perfect. At",
+   "your services are good in Bengaluru. But when I had booked ur service in coimbatore, it was pathetic. need to"
+  ]
+ }
+}
