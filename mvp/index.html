@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Pros: keep and rebook the pro you trust</title>
+<style>
+:root{--ink:#111;--muted:#555;--line:#ddd;--brand:#1F4E79;--good:#1b6e3c;--bad:#8a1c1c;--bg:#fafafa}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:760px;margin:auto;padding:16px}
+h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+textarea{width:100%;min-height:96px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:#fff;color:var(--brand)}button:disabled{opacity:.5}
+.chips button{background:#fff;color:var(--ink);border-color:#bbb;font-size:15px;padding:6px 10px}
+.pro{border-left:5px solid var(--brand)}.pro.great{border-left-color:var(--good)}.pro.bad{border-left-color:var(--bad)}
+.tag{display:inline-block;font-size:14px;border:1px solid #bbb;border-radius:999px;padding:1px 8px;margin-right:6px}
+.tool{font-size:14px;color:var(--muted)}.note{white-space:pre-wrap;background:#f1f4f8;border-radius:8px;padding:10px}
+.err{color:var(--bad)}.small{font-size:14px;color:var(--muted)}ul{margin:6px 0 0 18px;padding:0}
+</style></head><body><div class="wrap">
+<h1>My Pros</h1>
+<p class="sub">Liked the pro who came? Keep them, and ask for them next time, inside the app.</p>
+
+<div class="card">
+<label for="msg"><b>Tell me about a booking, or ask about your next one</b></label>
+<textarea id="msg" placeholder="e.g. Sunita did my bathroom cleaning in October, really thorough, got the hard-water stains off. The guy in November was late and used acid on the taps."></textarea>
+<div class="chips">
+<button data-t="Sunita did my bathroom cleaning in October, really thorough, got the hard-water stains off. In November a different guy came, he was late and used acid that dulled the chrome taps.">Example: two cleanings</button>
+<button data-t="I need my bathroom cleaned again this weekend. Who should I ask for?">Example: next booking</button>
+<button data-t="What should I check before the cleaner leaves?">Example: question</button>
+</div>
+<button id="go">Send</button>
+<p class="small">Don't type phone numbers or addresses. Numbers are removed before anything is sent to the AI.
+I can't book, message anyone, or deal with prices. Your saved pros stay in this browser only.</p>
+<div id="out"></div>
+</div>
+
+<div class="card"><b>Your saved pros</b> <span id="count" class="small"></span>
+<div id="pros"><p class="small">Nothing saved yet. Describe a past booking above.</p></div>
+<button class="ghost" id="clear">Clear all</button></div>
+
+<p class="small">Prototype for a product case study. Not affiliated with any company. Uses Google Gemini to read your text.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let pros=JSON.parse(localStorage.getItem("mypros")||"[]");
+function save(){localStorage.setItem("mypros",JSON.stringify(pros));draw()}
+function draw(){
+  $("#count").textContent=pros.length?`(${pros.length})`:"";
+  if(!pros.length){$("#pros").innerHTML='<p class="small">Nothing saved yet. Describe a past booking above.</p>';return}
+  $("#pros").innerHTML=pros.map((p,i)=>`<div class="card pro ${esc(p.how_it_went)}">
+   <b>${esc(p.pro)}</b> <span class="tag">${esc(p.service)}</span><span class="tag">${esc(p.when)}</span><span class="tag">went ${esc(p.how_it_went)}</span>
+   ${p.what_they_did_well?`<div>Good: ${esc(p.what_they_did_well)}</div>`:""}
+   ${p.what_went_wrong?`<div>Not good: ${esc(p.what_went_wrong)}</div>`:""}
+   ${p.preferences?`<div>Tell the next pro: ${esc(p.preferences)}</div>`:""}
+   <div class="small">Would rebook: ${esc(p.rebook)}</div>
+   <button class="ghost" data-plan="${i}">Plan my next ${esc(p.service)}</button>
+   <button class="ghost" data-del="${i}">Remove</button></div>`).join("")}
+async function ask(text){
+  $("#go").disabled=true;$("#out").innerHTML='<p class="small">Thinking…</p>';
+  try{
+    const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,pros})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error");
+    render(d)
+  }catch(e){$("#out").innerHTML=`<p class="err">${esc(e.message)}</p>`}
+  $("#go").disabled=false}
+function render(d){
+  const r=d.result||{}; let h=`<p class="tool">Tool used: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</p>`;
+  if(d.tool==="log_jobs"){
+    const got=(r.pros||[]).filter(p=>p&&p.service);
+    got.forEach(p=>{const k=pros.findIndex(x=>x.pro===p.pro&&x.service===p.service); if(k>=0) pros[k]=p; else pros.push(p)});
+    save(); h+=`<p>${esc(r.note||("Saved "+got.length+" pro(s)."))} See them below.</p>`
+  }else if(d.tool==="plan_next"){
+    h+=`${r.needed_now===false?`<p><b>You may not need this yet:</b> ${esc(r.needed_reason)}</p>`:""}
+    <p><b>Ask for:</b> ${esc(r.ask_for)}<br><span class="small">${esc(r.why)}</span></p>
+    <p><b>If they're busy, pick your own backup:</b></p><ul>${(r.if_busy||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <p><b>Paste this in the booking's instructions box:</b></p><div class="note">${esc(r.booking_note)}</div>
+    <button class="ghost" id="copy">Copy note</button>
+    <p><b>Check before they leave:</b></p><ul>${(r.check_before_they_leave||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
+  }else{h+=`<p>${esc(r.answer)}</p>`}
+  $("#out").innerHTML=h;
+  const c=$("#copy"); if(c) c.onclick=()=>navigator.clipboard.writeText(r.booking_note||"").then(()=>c.textContent="Copied")}
+$("#go").onclick=()=>{const t=$("#msg").value.trim(); if(t) ask(t)};
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("#msg").value=b.dataset.t});
+$("#pros").onclick=e=>{const p=e.target.dataset.plan,d=e.target.dataset.del;
+  if(p!==undefined) ask(`I want to book ${pros[p].service} again. Plan it for me.`);
+  if(d!==undefined){pros.splice(d,1);save()}};
+$("#clear").onclick=()=>{if(confirm("Remove all saved pros from this browser?")){pros=[];save()}};
+draw();
+</script></body></html>
