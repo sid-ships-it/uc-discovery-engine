@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
-"""My Pros: an AI helper that lets a customer keep and rebook the professional they trusted.
+"""Get it done: a no-slot rescue assistant for home-service bookings.
 
-Problem it serves: after a good first job the customer trusts that one pro, the app sends a stranger next time,
-so they take the pro's number and book outside the app. This helper works only from what the customer tells it:
-it remembers their pros (in their own browser), and plans their next booking so they can ask for that pro,
-pick a backup themselves if that pro is busy, and tell the new pro exactly what was done last time.
+Problem it serves: a regular customer goes to rebook, finds no slot before their deadline, and books a competitor.
+This assistant turns their goal and deadline into the fewest smaller core services that could fit in time, in the
+order to try them. The customer checks each in the app and taps "available" or "also no slot"; on "no slot" it
+re-plans around it. It ends with when to book next time so it doesn't happen again.
 
-It does NOT book, message UC or pros, act on any account, or scrape UC. It never stores what users type.
+It does NOT book, see real slots, message UC or professionals, act on any account, or scrape UC. It never suggests
+discounts, surcharges, paying a pro directly, or sending a pro from elsewhere. InstaHelp is never suggested
+(excluded from the 90-day metric). It works only from what the customer tells it.
 
-Agent: one router call decides which tool fits the message, then runs it:
-  log_jobs      turn a description of past bookings into pro cards
-  plan_next     plan the next booking from the saved pros
-  answer        a general question about using a saved pro / what to check
-  out_of_scope  booking, messaging, prices, discounts, or not about home services -> polite refusal
-Every reply includes which tool ran, so a tester can see it, and so tool choice can be evaluated.
-
-Shared agent logic. Served by api/agent.py on Vercel (public by design: mentors must test it), and by
-local_server.py on 127.0.0.1 for testing. The Gemini key comes from the GEMINI_API_KEY environment variable.
+Agent: a router picks ONE tool per message, each reply shows which tool ran (so tool choice can be evaluated):
+  plan_rescue   goal + deadline -> ordered options
+  replan        some options already marked "no slot" -> new options that avoid them
+  answer        a question about the plan or what to do
+  out_of_scope  booking, discounts, surcharges, contacting pros, not home services -> polite refusal
+Shared by api/agent.py (Vercel, public by design: mentors must test it) and local_server.py (127.0.0.1 only).
 """
 import json, os, re, time, threading, urllib.request, urllib.error
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-MOCK = os.environ.get("MOCK_LLM") == "1"           # tests only
-MAX_CHARS = 2500
+MOCK = os.environ.get("MOCK_LLM") == "1"
+MAX_CHARS = 1500
 PER_IP_PER_HOUR = int(os.environ.get("PER_IP_PER_HOUR", "40"))
 GLOBAL_PER_DAY = int(os.environ.get("GLOBAL_PER_DAY", "800"))
 
@@ -39,7 +37,6 @@ def redact(t):
     return FLAT.sub("[address removed]", t)
 
 
-# ---------------- rate limiting (in memory; protects the free key from abuse) ----------------
 _lock, _hits, _day = threading.Lock(), {}, {"d": "", "n": 0}
 
 
@@ -58,8 +55,7 @@ def allowed(ip):
     return True, ""
 
 
-# ---------------- model call ----------------
-def gemini(system, user, schema_hint):
+def gemini(system, user, shape):
     if MOCK:
         return mock(system, user)
     if not KEY:
@@ -74,10 +70,9 @@ def gemini(system, user, schema_hint):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 out = json.load(r)
-            txt = out["candidates"][0]["content"]["parts"][0]["text"]
-            return json.loads(txt)
+            return json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
         except (json.JSONDecodeError, KeyError, IndexError):
-            body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + schema_hint
+            body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + shape
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt == 0:
                 time.sleep(2); continue
@@ -85,91 +80,103 @@ def gemini(system, user, schema_hint):
     raise RuntimeError("The AI reply could not be read. Please try again.")
 
 
-RULES = """You are "My Pros", a helper inside a home-services app (cleaning, salon, AC and appliance repair, plumbing).
-Hard limits: you cannot book anything, contact any professional or the company, see any account, or change prices.
-Never suggest discounts, coupons, memberships, haggling, or paying a professional outside the app. Never invent facts
-about a professional; use only what the customer said. Do not ask for or repeat phone numbers or addresses.
-Be honest: if the customer does not need a service yet, say so. Plain, short English."""
+CATALOG = ("full home deep cleaning, bathroom cleaning, kitchen cleaning, sofa cleaning, carpet cleaning, "
+           "mattress cleaning, balcony cleaning, fridge or microwave cleaning, AC service, salon at home "
+           "(waxing, threading, facial, manicure/pedicure, haircut), massage, plumber, electrician, carpenter, "
+           "pest control, appliance repair")
+
+RULES = f"""You are "Get it done", a helper inside a home-services app in India. Core services you may suggest: {CATALOG}.
+Hard limits: you cannot book, see live slots, contact professionals or the company, or change prices.
+NEVER suggest: discounts, coupons, memberships, surcharges or paying extra for speed, paying a professional directly,
+sending a professional from another area, quick 10-minute housekeeping (InstaHelp), or other apps.
+Restraint: suggest the FEWEST services that meet the goal. Each suggestion needs a one-line reason tied to the goal.
+Be honest about trade-offs: separate services mean separate visits and visit fees; sofa/carpet/mattress shampoo can
+stay damp for hours (warn if guests are soon); a smaller service may not fully replace a deep clean - say what it
+won't cover. If the goal cannot realistically be met in time, say so plainly. Plain, short English."""
 
 ROUTER = RULES + """
-Decide which ONE tool fits the customer's message:
-- "log_jobs": they describe one or more past bookings or professionals (who came, when, how it went).
-- "plan_next": they want to book or prepare for a next service, or ask who to ask for.
-- "answer": a question about using their saved pros, what to check before a pro leaves, what to tell a new pro.
-- "out_of_scope": they ask you to book, message or call someone, get a discount or better price, pay a pro directly,
-  or the message is not about home services.
+Decide which ONE tool fits:
+- "plan_rescue": they describe a goal and/or deadline and no earlier options were tried.
+- "replan": the request lists options already tried that had no slot.
+- "answer": a question about the plan, a service, or what to do.
+- "out_of_scope": they ask you to book, call or message someone, get a discount, pay extra for faster service, pay a
+  pro directly, find InstaHelp, or it is not about home services.
 Return JSON: {"tool": "...", "reason": "<one short sentence>"}"""
 
-LOG = RULES + """
-Turn the customer's description into pro cards. One card per professional per service. Use only what they said.
-Return JSON: {"pros": [{"pro": "<name as the customer wrote it, or 'Unnamed (service, month)'>",
- "service": "<e.g. bathroom cleaning>", "when": "<month/year or 'not said'>",
- "how_it_went": "great|ok|bad", "what_they_did_well": "<short or ''>", "what_went_wrong": "<short or ''>",
- "preferences": "<anything to tell the next pro, e.g. products, rooms, pets>", "rebook": "yes|maybe|no"}],
- "note": "<one short sentence to the customer>"}"""
-
 PLAN = RULES + """
-Plan the customer's next booking using their saved pros (JSON) and their message.
-1. If a saved pro for this service went "great" or rebook "yes": recommend asking for that pro by name in the app,
-   and say what to do if they are busy: pick a backup yourself before booking, using reviews for THIS job type
-   (not the overall star), recent reviews, and the issues that mattered to this customer.
-2. If no good pro is saved for this service: say so, and give the backup-choosing criteria.
-3. Write the exact note the customer can paste in the booking's instructions box, built from their saved preferences
-   and what went well or wrong last time.
-4. Give a 3 to 5 item checklist to go through before the pro leaves.
-5. If the customer's message shows they do not need the service yet (e.g. just done), say so first.
-Return JSON: {"needed_now": true|false, "needed_reason": "<short>", "ask_for": "<pro name or 'no saved pro yet'>",
- "why": "<short>", "if_busy": ["<criterion>", ...], "booking_note": "<text to paste>",
- "check_before_they_leave": ["<item>", ...]}"""
+Make a rescue plan. Return JSON:
+{"realistic": true|false, "summary": "<one sentence: what we'll try>",
+ "options": [{"service": "<from the core list>", "why": "<ties to the goal>", "time_needed": "<rough>",
+              "watch_out": "<trade-off or ''>"}],
+ "if_nothing_fits": "<one short practical step they can do themselves, only if truly needed, else ''>",
+ "next_time": "<when to book next time so this doesn't happen, e.g. 2-3 days ahead; mention festival or summer rush
+               only if relevant to this service>"}
+Order options by: most important for the goal first, then most likely to fit the time. 1 to 3 options."""
+
+REPLAN = PLAN + """
+Some services were already checked and had NO slot. Do NOT suggest those again. Suggest the next best alternatives,
+or say honestly that nothing realistic is left and give the do-it-yourself step and next_time."""
 
 ANSWER = RULES + """
-Answer the customer's question using their saved pros if relevant. Return JSON: {"answer": "<3 to 6 short sentences>"}"""
+Answer the question in 2 to 5 short sentences. Return JSON: {"answer": "..."}"""
 
-REFUSE = ("I can't do that here. I don't book, contact professionals, or deal with prices or payments. "
-          "What I can do: remember the pros you liked, and help you ask for them, or pick a good backup, "
-          "the next time you book in the app.")
+REFUSE = ("I can't do that here. I don't book, contact professionals, change prices or suggest paying extra. "
+          "What I can do: find the smaller services that could still get the job done in time, in the app.")
+
+BLOCK = re.compile(r"\b(book (it|this|that|for me)|call (him|her|them)|message (him|her|them)|discount|coupon|"
+                   r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly|insta ?help|instamaid)\b", re.I)
 
 
-def run_agent(message, pros):
-    message = redact(message)[:MAX_CHARS]
-    saved = json.dumps(pros[:30], ensure_ascii=False)[:4000]
-    route = gemini(ROUTER, f"Saved pros: {saved}\n\nCustomer message: {message}", '{"tool":"...","reason":"..."}')
-    tool = route.get("tool") if route.get("tool") in ("log_jobs", "plan_next", "answer", "out_of_scope") else "answer"
-    # deterministic guardrail: obvious booking/payment/discount requests never reach a tool
-    if re.search(r"\b(book (it|this|for me)|call (him|her|them)|message (him|her|them)|discount|coupon|cheaper|"
-                 r"pay (him|her|them) directly|his number|her number)\b", message, re.I):
-        tool = "out_of_scope"
+def run_agent(data):
+    msg = redact(str(data.get("message", "")))[:MAX_CHARS]
+    goal = redact(str(data.get("goal", "")))[:300]
+    deadline = str(data.get("deadline", ""))[:60]
+    tried = [t for t in (data.get("tried") or []) if isinstance(t, dict)][:10]
+    no_slot = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "no_slot"]
+    ctx = (f"Goal: {goal or '(not given)'}\nDeadline: {deadline or '(not given)'}\n"
+           f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\nCustomer message: {msg or '(none)'}")
+    route = gemini(ROUTER, ctx, '{"tool":"...","reason":"..."}')
+    tool = route.get("tool") if route.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
+    if no_slot and tool == "plan_rescue":
+        tool = "replan"                                      # deterministic: tried options always mean re-plan
+    if BLOCK.search(msg + " " + goal):
+        tool = "out_of_scope"                                # deterministic guardrail, never left to the model
     out = {"tool": tool, "reason": route.get("reason", "")}
     if tool == "out_of_scope":
         out["result"] = {"answer": REFUSE}
-    elif tool == "log_jobs":
-        out["result"] = gemini(LOG, message, '{"pros":[...],"note":"..."}')
-    elif tool == "plan_next":
-        out["result"] = gemini(PLAN, f"Saved pros: {saved}\n\nCustomer message: {message}", '{"ask_for":"..."}')
+    elif tool in ("plan_rescue", "replan"):
+        res = gemini(REPLAN if tool == "replan" else PLAN, ctx, '{"options":[...]}')
+        # deterministic post-check: drop anything already marked no-slot or banned
+        keep = []
+        for o in res.get("options", [])[:3]:
+            s = str(o.get("service", "")).lower()
+            if any(n.lower() and n.lower() in s for n in no_slot) or re.search(r"insta ?help|other app", s):
+                continue
+            keep.append(o)
+        res["options"] = keep
+        out["result"] = res
     else:
-        out["result"] = gemini(ANSWER, f"Saved pros: {saved}\n\nQuestion: {message}", '{"answer":"..."}')
+        out["result"] = gemini(ANSWER, ctx, '{"answer":"..."}')
     return out
 
 
 def mock(system, user):
-    """Canned replies so the server and page can be tested without a key."""
-    if system.startswith(ROUTER[:40]) and "Decide which ONE tool" in system:
-        m = user.split("Customer message:")[-1].lower()
-        if re.search(r"book it|discount|call her|cheaper", m): return {"tool": "out_of_scope", "reason": "mock"}
-        if re.search(r"next|again|who should", m): return {"tool": "plan_next", "reason": "mock"}
-        if re.search(r"came|did my|last month|was late", m): return {"tool": "log_jobs", "reason": "mock"}
-        return {"tool": "answer", "reason": "mock"}
-    if "pro cards" in system:
-        return {"pros": [{"pro": "Sunita", "service": "bathroom cleaning", "when": "Oct 2026", "how_it_went": "great",
-                          "what_they_did_well": "removed hard-water stains", "what_went_wrong": "",
-                          "preferences": "no acid on chrome taps", "rebook": "yes"}], "note": "Saved 1 pro."}
-    if "Plan the customer's next booking" in system:
-        return {"needed_now": True, "needed_reason": "Last clean was over a month ago.", "ask_for": "Sunita",
-                "why": "Your last bathroom clean with her went great.", "if_busy": ["Pick a backup with strong bathroom-cleaning reviews"],
-                "booking_note": "Please avoid acid on chrome taps.", "check_before_they_leave": ["Taps still shiny"]}
+    if "Decide which ONE tool" in system:
+        if "NO slot: none" not in user:
+            return {"tool": "replan", "reason": "mock"}
+        if re.search(r"\?\s*$|what|how", user.split("Customer message:")[-1], re.I):
+            return {"tool": "answer", "reason": "mock"}
+        return {"tool": "plan_rescue", "reason": "mock"}
+    if "Make a rescue plan" in system:
+        opts = [{"service": "bathroom cleaning", "why": "Guests will use it", "time_needed": "1 to 2 hours", "watch_out": ""},
+                {"service": "sofa cleaning", "why": "Living room is where guests sit", "time_needed": "1 hour",
+                 "watch_out": "Shampoo can stay damp for hours"}]
+        if "bathroom cleaning" in user.split("NO slot:")[1].split("\n")[0]:
+            opts = [{"service": "kitchen cleaning", "why": "mock replan", "time_needed": "2 hours", "watch_out": ""},
+                    {"service": "bathroom cleaning", "why": "should be filtered out", "time_needed": "", "watch_out": ""}]
+        return {"realistic": True, "summary": "Try smaller jobs.", "options": opts,
+                "if_nothing_fits": "", "next_time": "Book deep cleans 2 to 3 days ahead."}
     return {"answer": "Mock answer."}
-
-
 
 
 def handle(raw_body, ip):
@@ -181,11 +188,9 @@ def handle(raw_body, ip):
         return 429, {"error": why}
     try:
         data = json.loads(raw_body or b"{}")
-        msg = str(data.get("message", "")).strip()
-        pros = data.get("pros") if isinstance(data.get("pros"), list) else []
-        if not msg:
-            return 400, {"error": "Please type something."}
-        return 200, run_agent(msg, pros)
+        if not (str(data.get("message", "")).strip() or str(data.get("goal", "")).strip()):
+            return 400, {"error": "Tell me what you need done, or pick a chip."}
+        return 200, run_agent(data)
     except RuntimeError as e:
         return 503, {"error": str(e)}
     except Exception:

@@ -1,16 +1,19 @@
-# My Pros: keep and rebook the pro you trust
+# Get it done: when there's no slot
 
 Live app: https://uc-mypros.vercel.app (Vercel, root directory `mvp`).
 
-Prototype for a product case study on repeat bookings in home services.
-After a good job, customers trust that one professional, then get a stranger next time and go direct.
-My Pros remembers the pros a customer liked (in their own browser), and plans the next booking so they can
-ask for that pro in the app, pick a good backup themselves if that pro is busy, and tell the new pro what
-was done last time.
+Prototype for a product case study on repeat bookings in home services. When a regular customer goes to rebook and
+finds no slot before their deadline, they book a competitor. This assistant turns the goal and deadline
+("guests in 5 hours, bathroom and living room") into the fewest smaller core services that could fit in time, in the
+order to try them. The customer checks each in the app and taps "available" or "also no slot"; on "no slot" it
+re-plans. It ends with when to book next time.
 
-It does not book, message anyone, act on any account, or scrape any website. It works only from what the
-customer types. Phone numbers, emails and flat numbers are removed before text is sent to the AI (Google Gemini).
-Nothing typed is stored on the server; saved pros stay in the user's browser.
+It does not book, see live slots, message anyone, act on any account, or scrape any website. It never suggests
+discounts, surcharges, paying a pro directly, or quick 10-minute housekeeping. Phone numbers, emails and flat numbers
+are removed before text is sent to the AI (Google Gemini). Nothing typed is stored.
 
-Agent: a router picks one tool per message (log_jobs, plan_next, answer, out_of_scope) and each reply shows
-which tool ran. Requests to book, message, pay directly or get discounts are refused.
+Agent: a router picks one tool per message (plan_rescue, replan, answer, out_of_scope); each reply shows which tool
+ran. Two rules are enforced in code, not left to the model: services already marked "no slot" are never suggested
+again, and requests to book, pay extra, get discounts or InstaHelp are refused.
+
+Local test: `MOCK_LLM=1 python3 mvp/local_server.py` then open http://127.0.0.1:8787

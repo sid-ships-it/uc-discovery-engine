@@ -1,88 +1,75 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Pros: keep and rebook the pro you trust</title>
+<title>Get it done: when there's no slot</title>
 <style>
 :root{--ink:#111;--muted:#555;--line:#ddd;--brand:#1F4E79;--good:#1b6e3c;--bad:#8a1c1c;--bg:#fafafa}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{max-width:760px;margin:auto;padding:16px}
-h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 14px}
+.wrap{max-width:720px;margin:auto;padding:16px}h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-textarea{width:100%;min-height:96px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
-button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;margin:6px 6px 0 0}
-button.ghost{background:#fff;color:var(--brand)}button:disabled{opacity:.5}
-.chips button{background:#fff;color:var(--ink);border-color:#bbb;font-size:15px;padding:6px 10px}
-.pro{border-left:5px solid var(--brand)}.pro.great{border-left-color:var(--good)}.pro.bad{border-left-color:var(--bad)}
-.tag{display:inline-block;font-size:14px;border:1px solid #bbb;border-radius:999px;padding:1px 8px;margin-right:6px}
-.tool{font-size:14px;color:var(--muted)}.note{white-space:pre-wrap;background:#f1f4f8;border-radius:8px;padding:10px}
-.err{color:var(--bad)}.small{font-size:14px;color:var(--muted)}ul{margin:6px 0 0 18px;padding:0}
+.lbl{font-weight:600;margin:10px 0 4px}.chips button{background:#fff;color:var(--ink);border:1px solid #bbb;border-radius:999px;padding:6px 12px;margin:4px 6px 0 0;font:inherit;font-size:15px;cursor:pointer}
+.chips button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+textarea{width:100%;min-height:64px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
+.go{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--brand);color:#fff;cursor:pointer;margin-top:10px}
+.go:disabled{opacity:.5}.opt{border-left:5px solid var(--brand)}.opt.ok{border-left-color:var(--good)}.opt.no{border-left-color:var(--bad);opacity:.7}
+.opt button{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer;border:1px solid var(--good);background:#fff;color:var(--good)}
+.opt button.n{border-color:var(--bad);color:var(--bad)}.tool{font-size:14px;color:var(--muted)}.warn{color:#7a4a00}
+.small{font-size:14px;color:var(--muted)}.err{color:var(--bad)}.tip{background:#f1f4f8;border-radius:8px;padding:10px}
 </style></head><body><div class="wrap">
-<h1>My Pros</h1>
-<p class="sub">Liked the pro who came? Keep them, and ask for them next time, inside the app.</p>
+<h1>Get it done</h1>
+<p class="sub">No slot for what you wanted? Tell me the goal and the deadline. I'll find smaller services that could still get it done in time, in the app.</p>
 
 <div class="card">
-<label for="msg"><b>Tell me about a booking, or ask about your next one</b></label>
-<textarea id="msg" placeholder="e.g. Sunita did my bathroom cleaning in October, really thorough, got the hard-water stains off. The guy in November was late and used acid on the taps."></textarea>
-<div class="chips">
-<button data-t="Sunita did my bathroom cleaning in October, really thorough, got the hard-water stains off. In November a different guy came, he was late and used acid that dulled the chrome taps.">Example: two cleanings</button>
-<button data-t="I need my bathroom cleaned again this weekend. Who should I ask for?">Example: next booking</button>
-<button data-t="What should I check before the cleaner leaves?">Example: question</button>
+<div class="lbl">What do you need?</div>
+<div class="chips" id="goal">
+<button>Home clean before guests</button><button>Deep clean whole home</button><button>Bathroom clean</button>
+<button>Kitchen clean</button><button>Salon at home before an event</button><button>AC not cooling</button></div>
+<div class="lbl">By when?</div>
+<div class="chips" id="deadline"><button>In 2 hours</button><button>In 5 hours</button><button>Today</button><button>Tomorrow</button><button>This weekend</button></div>
+<div class="lbl">Anything else? (optional)</div>
+<textarea id="msg" placeholder="e.g. The app shows no deep clean for 4 hours. Guests will use the bathroom and sit in the living room."></textarea>
+<button class="go" id="go">Find a way</button>
+<p class="small">I can't book, see live slots, contact anyone, or change prices. You check each option in the app and tell me if it's free.
+Don't type phone numbers or addresses; numbers are removed before anything is sent to the AI.</p>
 </div>
-<button id="go">Send</button>
-<p class="small">Don't type phone numbers or addresses. Numbers are removed before anything is sent to the AI.
-I can't book, message anyone, or deal with prices. Your saved pros stay in this browser only.</p>
 <div id="out"></div>
-</div>
-
-<div class="card"><b>Your saved pros</b> <span id="count" class="small"></span>
-<div id="pros"><p class="small">Nothing saved yet. Describe a past booking above.</p></div>
-<button class="ghost" id="clear">Clear all</button></div>
-
 <p class="small">Prototype for a product case study. Not affiliated with any company. Uses Google Gemini to read your text.</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let pros=JSON.parse(localStorage.getItem("mypros")||"[]");
-function save(){localStorage.setItem("mypros",JSON.stringify(pros));draw()}
-function draw(){
-  $("#count").textContent=pros.length?`(${pros.length})`:"";
-  if(!pros.length){$("#pros").innerHTML='<p class="small">Nothing saved yet. Describe a past booking above.</p>';return}
-  $("#pros").innerHTML=pros.map((p,i)=>`<div class="card pro ${esc(p.how_it_went)}">
-   <b>${esc(p.pro)}</b> <span class="tag">${esc(p.service)}</span><span class="tag">${esc(p.when)}</span><span class="tag">went ${esc(p.how_it_went)}</span>
-   ${p.what_they_did_well?`<div>Good: ${esc(p.what_they_did_well)}</div>`:""}
-   ${p.what_went_wrong?`<div>Not good: ${esc(p.what_went_wrong)}</div>`:""}
-   ${p.preferences?`<div>Tell the next pro: ${esc(p.preferences)}</div>`:""}
-   <div class="small">Would rebook: ${esc(p.rebook)}</div>
-   <button class="ghost" data-plan="${i}">Plan my next ${esc(p.service)}</button>
-   <button class="ghost" data-del="${i}">Remove</button></div>`).join("")}
-async function ask(text){
-  $("#go").disabled=true;$("#out").innerHTML='<p class="small">Thinking…</p>';
-  try{
-    const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,pros})});
-    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error");
-    render(d)
-  }catch(e){$("#out").innerHTML=`<p class="err">${esc(e.message)}</p>`}
+let state={goal:"",deadline:"",tried:[],plan:null};
+function chips(id,key){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove("on"));b.classList.add("on");state[key]=b.textContent})}
+chips("goal","goal");chips("deadline","deadline");
+async function ask(){
+  const message=$("#msg").value.trim();
+  if(!state.goal&&!message){$("#out").innerHTML='<p class="err">Pick what you need, or type it.</p>';return}
+  $("#go").disabled=true;$("#out").innerHTML='<div class="card small">Working out a plan…</div>';
+  try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({goal:state.goal,deadline:state.deadline,message,tried:state.tried})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); render(d)}
+  catch(e){$("#out").innerHTML=`<div class="card err">${esc(e.message)}</div>`}
   $("#go").disabled=false}
 function render(d){
-  const r=d.result||{}; let h=`<p class="tool">Tool used: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</p>`;
-  if(d.tool==="log_jobs"){
-    const got=(r.pros||[]).filter(p=>p&&p.service);
-    got.forEach(p=>{const k=pros.findIndex(x=>x.pro===p.pro&&x.service===p.service); if(k>=0) pros[k]=p; else pros.push(p)});
-    save(); h+=`<p>${esc(r.note||("Saved "+got.length+" pro(s)."))} See them below.</p>`
-  }else if(d.tool==="plan_next"){
-    h+=`${r.needed_now===false?`<p><b>You may not need this yet:</b> ${esc(r.needed_reason)}</p>`:""}
-    <p><b>Ask for:</b> ${esc(r.ask_for)}<br><span class="small">${esc(r.why)}</span></p>
-    <p><b>If they're busy, pick your own backup:</b></p><ul>${(r.if_busy||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-    <p><b>Paste this in the booking's instructions box:</b></p><div class="note">${esc(r.booking_note)}</div>
-    <button class="ghost" id="copy">Copy note</button>
-    <p><b>Check before they leave:</b></p><ul>${(r.check_before_they_leave||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
-  }else{h+=`<p>${esc(r.answer)}</p>`}
-  $("#out").innerHTML=h;
-  const c=$("#copy"); if(c) c.onclick=()=>navigator.clipboard.writeText(r.booking_note||"").then(()=>c.textContent="Copied")}
-$("#go").onclick=()=>{const t=$("#msg").value.trim(); if(t) ask(t)};
-document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("#msg").value=b.dataset.t});
-$("#pros").onclick=e=>{const p=e.target.dataset.plan,d=e.target.dataset.del;
-  if(p!==undefined) ask(`I want to book ${pros[p].service} again. Plan it for me.`);
-  if(d!==undefined){pros.splice(d,1);save()}};
-$("#clear").onclick=()=>{if(confirm("Remove all saved pros from this browser?")){pros=[];save()}};
-draw();
+  const r=d.result||{};let h=`<div class="card"><p class="tool">Tool used: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</p>`;
+  if(d.tool==="plan_rescue"||d.tool==="replan"){
+    if(r.realistic===false) h+=`<p class="warn"><b>Honestly, this may not be doable in time.</b></p>`;
+    h+=`<p>${esc(r.summary)}</p>`;
+    const tried=state.tried.map(t=>`<div class="card opt no"><b>${esc(t.service)}</b> <span class="small">· no slot</span></div>`).join("");
+    const opts=(r.options||[]).map((o,i)=>`<div class="card opt" data-i="${i}">
+      <b>${i+1}. ${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>
+      <div>${esc(o.why)}</div>${o.watch_out?`<div class="warn">Watch out: ${esc(o.watch_out)}</div>`:""}
+      <div class="small">Search for this in the app. Is there a slot before your deadline?</div>
+      <button data-ok="${i}">Available, I'll book it</button><button class="n" data-no="${i}">Also no slot</button></div>`).join("");
+    h+=(tried?`<p class="small">Already checked:</p>${tried}`:"")+(opts||'<p>No more realistic options.</p>');
+    if(r.if_nothing_fits) h+=`<p><b>If nothing fits:</b> ${esc(r.if_nothing_fits)}</p>`;
+    if(r.next_time) h+=`<div class="tip"><b>Next time:</b> ${esc(r.next_time)}</div>`;
+    state.plan=r;
+  }else h+=`<p>${esc(r.answer)}</p>`;
+  $("#out").innerHTML=h+"</div>"}
+$("#out").onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no;
+  if(ok!==undefined){const o=state.plan.options[ok];e.target.closest(".opt").classList.add("ok");
+    e.target.parentElement.insertAdjacentHTML("beforeend",`<p><b>Great, book ${esc(o.service)} in the app.</b> That keeps your plan on track.</p>`);
+    e.target.parentElement.querySelectorAll("button").forEach(b=>b.remove())}
+  if(no!==undefined){state.tried.push({service:state.plan.options[no].service,status:"no_slot"});ask()}};
+$("#go").onclick=()=>{state.tried=[];ask()};
 </script></body></html>
