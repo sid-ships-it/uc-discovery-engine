@@ -45,7 +45,7 @@ SERVICES = {
 def canonical(name):
     n = str(name or "")
     for k in SERVICES:                                  # exact service name first
-        if k.lower() in n.lower():
+        if k.lower() == n.strip().lower():
             return k
     if re.search(SERVICES["Living room cleaning"][0], n, re.I):   # "living room/sofa" -> living room
         return "Living room cleaning"
