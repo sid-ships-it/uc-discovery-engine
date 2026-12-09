@@ -21,7 +21,9 @@ textarea{flex:1;min-height:48px;max-height:140px;font:inherit;padding:10px;borde
 <p class="sub">No slot for what you wanted? Tell me what you need and by when. I'll check what's free and build a plan, in the app.</p>
 <div class="sim"><b>Prototype:</b> slots are <b>simulated</b>. In the UC app this would read live availability.
  <span>Day:</span><button id="normal" class="on">Normal day</button><button id="busy">Busy festival weekend</button></div>
-<div id="chat"><div class="msg bot">Hi! What do you need done, and when? For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, and I want a haircut.”</div></div>
+<div id="chat"><div class="msg bot">Hi! Take a quick look around your home and jot down what you want done today, and by when.
+For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, the kitchen is messy, and I want a haircut.”
+<br><button class="x" id="template">Help me write it</button></div></div>
 <p class="small">I can't book, contact anyone or change prices. Don't type phone numbers or addresses; they're removed before anything is sent to the AI.
 Prototype for a product case study, not affiliated with any company. Uses Google Gemini.</p>
 </div>
@@ -71,5 +73,6 @@ document.addEventListener("click",e=>{const t=e.target;
     const txt=ps.map((p,i)=>`${i+1}. ${p.service} at ${p.slot}`).join("\n");
     $("#chat").lastElementChild.querySelector("#copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied")}});
 $("#send").onclick=()=>send($("#msg").value.trim());
+$("#template").onclick=()=>{$("#msg").value="Today I need:\n- \n- \nBy (time): \nWhat's happening (guests, event, just routine): ";$("#msg").focus()};
 $("#msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value.trim())}});
 </script></body></html>
