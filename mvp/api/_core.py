@@ -65,8 +65,13 @@ def pick_model(refresh=False):
         return _model["name"]
     req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
                                  headers={"x-goog-api-key": KEY})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        models = json.load(r).get("models", [])
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            models = json.load(r).get("models", [])
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Could not list AI models (HTTP {e.code}). Check the API key in Vercel settings.")
+    except Exception as e:
+        raise RuntimeError(f"Could not reach the AI service ({type(e).__name__}).")
     ok = [m["name"].split("/", 1)[1] for m in models
           if "generateContent" in m.get("supportedGenerationMethods", [])
           and not re.search(r"image|tts|audio|live|embed|vision|aqa|learnlm|robotics|computer", m["name"], re.I)
@@ -97,10 +102,19 @@ def gemini(system, user, shape):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 out = json.load(r)
-            return json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
+            val = json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
+            if isinstance(val, list):                  # sometimes the model wraps the object in a list
+                val = next((v for v in val if isinstance(v, dict)), {})
+            if not isinstance(val, dict):
+                raise json.JSONDecodeError("not an object", "", 0)
+            return val
         except (json.JSONDecodeError, KeyError, IndexError):
             body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + shape
-        except urllib.error.HTTPError as e:
+        except (urllib.error.URLError, TimeoutError) as e:
+            if not isinstance(e, urllib.error.HTTPError):
+                if attempt < 2:
+                    time.sleep(1); continue
+                raise RuntimeError(f"Could not reach the AI service ({type(e).__name__}).")
             if e.code == 404 and attempt < 2:          # model retired or not allowed: pick another and retry
                 _model["bad"].add(model); model = pick_model(refresh=True); continue
             if e.code in (429, 503) and attempt < 2:
@@ -177,7 +191,7 @@ def run_agent(data):
         res = gemini(REPLAN if tool == "replan" else PLAN, ctx, '{"options":[...]}')
         # deterministic post-check: drop anything already marked no-slot or banned
         keep = []
-        for o in res.get("options", [])[:3]:
+        for o in [o for o in (res.get("options") or []) if isinstance(o, dict)][:3]:
             s = str(o.get("service", "")).lower()
             if any(n.lower() and n.lower() in s for n in no_slot) or re.search(r"insta ?help|other app", s):
                 continue
@@ -222,5 +236,8 @@ def handle(raw_body, ip):
         return 200, run_agent(data)
     except RuntimeError as e:
         return 503, {"error": str(e)}
-    except Exception:
-        return 500, {"error": "Something went wrong. Please try again."}
+    except Exception as e:
+        import sys, traceback
+        tb = traceback.extract_tb(e.__traceback__)[-1]
+        print(f"ERROR {type(e).__name__} at line {tb.lineno}", file=sys.stderr)   # no user text, no key
+        return 500, {"error": f"Something went wrong ({type(e).__name__}, line {tb.lineno}). Please try again."}
