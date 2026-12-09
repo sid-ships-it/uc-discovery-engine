@@ -1,88 +1,118 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Get it done: when there's no slot</title>
 <style>
-:root{--ink:#111;--muted:#555;--line:#ddd;--brand:#1F4E79;--good:#1b6e3c;--bad:#8a1c1c;--bg:#fafafa}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{max-width:720px;margin:auto;padding:16px 16px 120px}h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 8px}
-.sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px;font-size:15px}
-.sim button{font:inherit;font-size:15px;border:1px solid #bbb;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}.sim button.on{background:#7a4a00;color:#fff;border-color:#7a4a00}
-.msg{margin:10px 0;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}.me{background:var(--brand);color:#fff;margin-left:auto}
-.bot{background:#fff;border:1px solid var(--line)}.intro{background:none;border:0;padding:0;max-width:100%;color:var(--ink)}.price{font-weight:600}.total{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600}.checkout{width:100%;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:0;background:#111;color:#fff;margin-top:10px;cursor:pointer}.tool{font-size:13px;color:var(--muted);margin-bottom:4px}
-.item{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
-.item.off{opacity:.45;border-left-color:#aaa}.miss{border-left-color:var(--bad)}.warn{color:#7a4a00}.small{font-size:14px;color:var(--muted)}
-select,button.x{font:inherit;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid #bbb;background:#fff;margin:6px 6px 0 0;cursor:pointer}
-.go{font:inherit;padding:9px 14px;border-radius:8px;border:0;background:var(--brand);color:#fff;cursor:pointer;margin:8px 6px 0 0}
-.composer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line)}
-.composer .in{max-width:720px;margin:auto;padding:10px 16px;display:flex;gap:8px}
-textarea{flex:1;min-height:48px;max-height:140px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:10px}
-.tip{background:#f1f4f8;border-radius:8px;padding:8px 10px;margin-top:8px}.err{color:var(--bad)}
-</style></head><body><div class="wrap">
-<h1>Get it done</h1>
-<p class="sub">No slot for what you wanted? Tell me what you need and by when. I'll check what's free and build a plan, in the app.</p>
-<div class="sim"><b>Prototype:</b> slots and prices are <b>simulated</b>. In the UC app these would be live.
- <span>Day:</span><button id="normal" class="on">Normal day</button><button id="busy">Busy festival weekend</button></div>
-<div id="chat"><div class="msg intro">Hi! Take a quick look around your home and jot down what you want done today, and by when.
-For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, the kitchen is messy, and I want a haircut.”
-<br><button class="x" id="template">Help me write it</button></div></div>
-<p class="small">I can't book, contact anyone or change prices. Don't type phone numbers or addresses; they're removed before anything is sent to the AI.
-Prototype for a product case study, not affiliated with any company. Uses Google Gemini.</p>
+:root{--ink:#0f0f10;--muted:#6b6b70;--line:#ececef;--brand:#6e42e5;--brand2:#efe9ff;--good:#0a8a4a;--bad:#c0392b;--warn:#9a5b00;--bg:#f4f4f6}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ece8ff,#f6f6f8 45%)}
+.phone{max-width:430px;height:100vh;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative}
+@media(min-width:600px){body{padding:24px 0}.phone{height:calc(100vh - 48px);border-radius:28px;box-shadow:0 20px 60px rgba(40,20,100,.18);overflow:hidden}}
+.top{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6e42e5,#9b6bff);color:#fff;display:grid;place-items:center;font-size:20px}
+.top h1{font-size:18px;margin:0}.top p{margin:0;font-size:13px;color:var(--muted)}
+.simbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff8ec;border-bottom:1px solid #f6e3bf;font-size:13px;color:var(--warn)}
+.seg{margin-left:auto;display:flex;background:#fff;border:1px solid #edd6a8;border-radius:999px;padding:2px}
+.seg button{font:inherit;font-size:13px;border:0;background:none;padding:4px 10px;border-radius:999px;cursor:pointer;color:var(--warn)}
+.seg button.on{background:var(--warn);color:#fff}
+.feed{flex:1;overflow-y:auto;padding:16px}
+.intro{font-size:16px;margin:2px 0 6px}.intro em{color:var(--muted);font-style:normal;display:block;margin-top:6px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:6px 12px;margin-top:10px;cursor:pointer}
+.msg{margin:12px 0;padding:10px 14px;border-radius:18px;max-width:88%;white-space:pre-wrap;font-size:15px}
+.me{background:var(--brand);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.bot{background:#f6f5f9;border-bottom-left-radius:6px;max-width:100%}
+.tool{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.head{font-weight:700;font-size:16px}.meta{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.card{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;white-space:normal}
+.card.off{opacity:.45}.card.miss{background:#fff7f6;border-color:#f6d7d2}
+.ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--brand2);display:grid;place-items:center;font-size:22px}
+.miss .ico{background:#fde3df}.body{flex:1;min-width:0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.name{font-weight:600}.price{font-weight:700;white-space:nowrap}
+.why{font-size:14px;color:#3c3c42;margin-top:2px}.sub{font-size:13px;color:var(--muted)}
+.warn{font-size:13px;color:var(--warn);margin-top:4px}.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#e8f6ee;color:var(--good);font-weight:600;margin-left:4px}
+.tag.alt{background:#fff1dc;color:var(--warn)}
+.times{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.t{font:inherit;font-size:13px;border:1px solid #d9d6e4;background:#fff;border-radius:10px;padding:5px 9px;cursor:pointer}
+.t.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.lnk{font:inherit;font-size:13px;background:none;border:0;color:var(--brand);cursor:pointer;padding:0;margin-top:8px}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.tip{background:#f1eefe;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;white-space:normal}
+.sum{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #d9d6e4;font-weight:700}
+.cta{width:100%;font:inherit;font-weight:700;padding:13px;border-radius:14px;border:0;background:var(--brand);color:#fff;margin-top:12px;cursor:pointer}
+.cta.dark{background:#111}.cta:disabled{opacity:.6}
+.ghost{width:100%;font:inherit;font-size:14px;padding:10px;border-radius:14px;border:1px solid var(--line);background:#fff;margin-top:8px;cursor:pointer}
+.ok{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px}.ok span{width:30px;height:30px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center}
+.composer{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:flex-end;background:#fff}
+textarea{flex:1;min-height:44px;max-height:130px;font:inherit;font-size:15px;padding:11px 14px;border:1px solid #dcdae3;border-radius:22px;resize:none;outline:none}
+textarea:focus{border-color:var(--brand)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.foot{font-size:11px;color:var(--muted);text-align:center;padding:0 16px 8px;background:#fff}
+.err{color:var(--bad)}.dots::after{content:"…";animation:d 1s steps(3) infinite}@keyframes d{0%{content:"."}50%{content:".."}100%{content:"..."}}
+</style></head><body><div class="phone">
+<div class="top"><div class="logo">⚡</div><div><h1>Get it done</h1><p>No slot for what you wanted? I'll find a way, in time.</p></div></div>
+<div class="simbar">Prototype · slots &amp; prices simulated
+ <div class="seg"><button id="normal" class="on">Normal day</button><button id="busy">Festival rush</button></div></div>
+<div class="feed" id="chat">
+ <div class="intro">Hi! Take a quick look around your home and jot down what you want done today, and by when.
+ <em>For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, the kitchen is messy, and I want a haircut.”</em></div>
+ <button class="chip" id="template">✏️ Help me write it</button>
 </div>
-<div class="composer"><div class="in"><textarea id="msg" placeholder="Type what you need and by when…"></textarea><button class="go" id="send">Send</button></div></div>
+<div class="composer"><textarea id="msg" rows="1" placeholder="What do you need, and by when?"></textarea><button class="send" id="send" aria-label="Send">➤</button></div>
+<div class="foot">I can't book, contact anyone or change prices. Phone numbers and addresses are removed before text reaches the AI (Google Gemini). Case-study prototype, not affiliated with any company.</div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=x=>"₹"+Number(x||0).toLocaleString("en-IN");
+const ICONS=[[/insta/i,"⚡"],[/bath|wash/i,"🚿"],[/kitchen/i,"🍳"],[/sofa/i,"🛋️"],[/living|hall/i,"🛋️"],[/deep|full home/i,"🏠"],
+ [/carpet|rug/i,"🧶"],[/mattress/i,"🛏️"],[/balcony/i,"🪴"],[/hair/i,"💇"],[/facial/i,"🧖"],[/mani|pedi/i,"💅"],[/wax|thread/i,"✨"],
+ [/makeup/i,"💄"],[/massage|spa/i,"💆"],[/\bac\b/i,"❄️"],[/plumb/i,"🔧"],[/electric/i,"💡"],[/carpent/i,"🪚"],[/pest/i,"🪳"]];
+const icon=s=>(ICONS.find(([r])=>r.test(s))||[0,"🧰"])[1];
 let history=[], busy=false, plans={}, n=0;
-function add(html,cls){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`);window.scrollTo(0,document.body.scrollHeight)}
+function add(html,cls){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`);$("#chat").scrollTop=1e9;return $("#chat").lastElementChild}
 $("#normal").onclick=()=>{busy=false;$("#normal").classList.add("on");$("#busy").classList.remove("on")};
 $("#busy").onclick=()=>{busy=true;$("#busy").classList.add("on");$("#normal").classList.remove("on")};
 async function send(text){
   if(!text) return; add(esc(text),"me"); $("#msg").value=""; $("#send").disabled=true;
-  add('<span class="small">Checking…</span>',"bot"); const wait=$("#chat").lastElementChild;
-  try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({message:text,history,busy})});
-    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); wait.remove();
-    history.push({role:"user",text}); reply(d)}
+  const wait=add('<span class="sub dots">Checking slots</span>',"bot");
+  try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history,busy})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); wait.remove(); history.push({role:"user",text}); reply(d)}
   catch(e){wait.innerHTML=`<span class="err">${esc(e.message)}</span>`}
   $("#send").disabled=false}
 function reply(d){
-  const r=d.result||{}, tool=`<div class="tool">Tool: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</div>`;
+  const r=d.result||{}, tool=`<div class="tool">Tool · ${esc(d.tool)}${d.reason?" — "+esc(d.reason):""}</div>`;
   if(d.tool==="ask"){add(tool+esc(r.question),"bot");history.push({role:"assistant",text:r.question,tool:"ask"});return}
   if(d.tool!=="plan"){add(tool+esc(r.answer),"bot");history.push({role:"assistant",text:r.answer,tool:d.tool});return}
   const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true}));
-  let h=tool+`<b>Here's what I found</b> <span class="small">(simulated slots · ${esc(r.scenario)} · now ${esc(r.now)} · deadline in ${esc(r.deadline_hours)} h)</span><div id="${id}"></div>`;
-  if(r.missed&&r.missed.length) h+=`<p class="small" style="margin-top:8px">Couldn't fit before your deadline:</p>`+r.missed.map(m=>`<div class="item miss"><b>${esc(m.service)}</b>
-    <div class="small">${m.covered_by?`Covered instead by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free: ${esc(m.earliest)} (finishes after your deadline)`:"No free slot in the next few days."}</div></div>`).join("");
-  if(r.next_time) h+=`<div class="tip"><b>Next time:</b> ${esc(r.next_time)}</div>`;
-  h+=`<button class="go" data-final="${id}">This is my plan</button>`;
+  let h=tool+`<div class="head">Here's a plan that fits</div><div class="meta">Now ${esc(r.now)} · done within ${esc(r.deadline_hours)} h · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
+  if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
+    <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
+  if(r.next_time) h+=`<div class="tip">💡 <b>Next time:</b> ${esc(r.next_time)}</div>`;
+  h+=`<button class="cta" data-final="${id}">Review plan</button>`;
   add(h,"bot"); draw(id);
   history.push({role:"assistant",text:"Plan: "+r.plan.map(p=>`${p.service} at ${p.slot}`).join("; ")+(r.missed.length?"; could not fit: "+r.missed.map(m=>m.service).join(", "):""),tool:"plan"})}
 function draw(id){
-  $("#"+id).innerHTML=plans[id].length?plans[id].map((p,i)=>`<div class="item ${p.on?"":"off"}">
-    <b>${esc(p.service)}</b> · <b>${esc(p.slot)}</b>${p.minutes?` <span class="small">(${p.minutes} min)</span>`:""}${p.instahelp?' <span class="small">· quick help, fallback</span>':""}
-    ${p.price?` <span class="price" style="float:right">₹${p.price.toLocaleString("en-IN")}</span>`:""}
-    ${p.instead_of?`<div class="small">Instead of ${esc(p.instead_of)}, which has no slot in time${p.instead_of_price?` (₹${p.instead_of_price.toLocaleString("en-IN")})`:""}</div>`:""}
-    <div>${esc(p.why)}</div>${p.watch_out?`<div class="warn">Watch out: ${esc(p.watch_out)}</div>`:""}
-    ${p.other_slots&&p.other_slots.length?`<select data-time="${id}:${i}"><option>${esc(p.slot)}</option>${p.other_slots.map(t=>`<option>${esc(t)}</option>`).join("")}</select>`:""}
-    <button class="x" data-tog="${id}:${i}">${p.on?"Remove":"Add back"}</button></div>`).join("")+total(plans[id]):'<p>Nothing fits before your deadline.</p>'}
-const inr=x=>"₹"+x.toLocaleString("en-IN");
-function total(ps){const on=ps.filter(p=>p.on);const t=on.reduce((a,p)=>a+(p.price||0),0);
-  return `<div class="total"><span>${on.length} service${on.length==1?"":"s"} selected</span><span>${inr(t)}</span></div>`}
-document.addEventListener("change",e=>{const k=e.target.dataset.time;if(!k)return;const[id,i]=k.split(":");const p=plans[id][i];
-  p.other_slots=[p.slot,...p.other_slots].filter(t=>t!==e.target.value);p.slot=e.target.value;draw(id)});
-document.addEventListener("click",e=>{const t=e.target;
+  const ps=plans[id];
+  $("#"+id).innerHTML=ps.length?ps.map((p,i)=>`<div class="card ${p.on?"":"off"}"><div class="ico">${icon(p.service)}</div><div class="body">
+    <div class="row"><span class="name">${esc(p.service)}${p.instead_of?'<span class="tag alt">backup</span>':'<span class="tag">slot free</span>'}</span><span class="price">${p.price?inr(p.price):""}</span></div>
+    ${p.instead_of?`<div class="sub">Instead of ${esc(p.instead_of)}${p.instead_of_price?` (${inr(p.instead_of_price)})`:""}, which has no slot in time</div>`:""}
+    <div class="why">${esc(p.why)}</div>${p.watch_out?`<div class="warn">⚠️ ${esc(p.watch_out)}</div>`:""}
+    <div class="times">${[p.slot,...(p.other_slots||[])].map(t=>`<button class="t ${t===p.slot?"on":""}" data-time="${id}:${i}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <button class="lnk" data-tog="${id}:${i}">${p.on?"Remove from plan":"Add back"}</button></div></div>`).join("")+total(ps):'<p class="sub">Nothing fits before your deadline.</p>'}
+function total(ps){const on=ps.filter(p=>p.on);return `<div class="sum"><span>${on.length} service${on.length==1?"":"s"}</span><span>${inr(on.reduce((a,p)=>a+(p.price||0),0))}</span></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.time){const[id,i]=t.dataset.time.split(":");const p=plans[id][i];const all=[p.slot,...(p.other_slots||[])];
+    p.slot=t.dataset.v;p.other_slots=all.filter(x=>x!==p.slot);p.other_slots.sort((a,b)=>all.indexOf(a)-all.indexOf(b));draw(id)}
   if(t.dataset.tog){const[id,i]=t.dataset.tog.split(":");plans[id][i].on=!plans[id][i].on;draw(id)}
   if(t.dataset.final){const ps=plans[t.dataset.final].filter(p=>p.on);const tot=ps.reduce((a,p)=>a+(p.price||0),0);
-    add(`<b>Your plan for today</b>
-      ${ps.map(p=>`<div class="item"><b>${esc(p.service)}</b> <span class="price" style="float:right">${p.price?inr(p.price):""}</span>
-        <div class="small">${esc(p.slot)}${p.minutes?` · ${p.minutes} min`:""}</div></div>`).join("")}
-      <div class="total"><span>Total</span><span>${inr(tot)}</span></div>
-      <button class="checkout" id="book">Book all ${ps.length} in the app</button>
-      <button class="x" id="copy">Copy plan</button>`,"bot");
-    const box=$("#chat").lastElementChild, txt=ps.map((p,i)=>`${i+1}. ${p.service}, ${p.slot}, ${p.price?inr(p.price):""}`).join("\n")+`\nTotal ${inr(tot)}`;
-    box.querySelector("#copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied");
-    box.querySelector("#book").onclick=b=>{b.target.disabled=true;b.target.textContent="Prototype: checkout would open here";
-      box.insertAdjacentHTML("beforeend",'<div class="small" style="margin-top:6px">In the UC app this opens checkout with these slots held for you. This prototype does not book anything.</div>')}}});
+    const box=add(`<div class="head">Your plan for today</div><div class="meta">Simulated slots and prices</div>
+      ${ps.map(p=>`<div class="card"><div class="ico">${icon(p.service)}</div><div class="body"><div class="row"><span class="name">${esc(p.service)}</span><span class="price">${p.price?inr(p.price):""}</span></div>
+        <div class="sub">🕒 ${esc(p.slot)}${p.minutes?` · ${p.minutes} min`:""}</div></div></div>`).join("")}
+      <div class="sum"><span>Total</span><span>${inr(tot)}</span></div>
+      <button class="cta dark book">Book all ${ps.length} in the app</button><button class="ghost copy">Copy plan</button>`,"bot");
+    const txt=ps.map((p,i)=>`${i+1}. ${p.service}, ${p.slot}${p.price?", "+inr(p.price):""}`).join("\n")+`\nTotal ${inr(tot)}`;
+    box.querySelector(".copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied ✓");
+    box.querySelector(".book").onclick=b=>{b.target.disabled=true;b.target.textContent="Checkout would open here";
+      box.insertAdjacentHTML("beforeend",'<div class="tip">✅ In the UC app, this opens checkout with these slots held for you. This prototype does not book anything.</div>');$("#chat").scrollTop=1e9}}});
 $("#send").onclick=()=>send($("#msg").value.trim());
-$("#template").onclick=()=>{$("#msg").value="Today I need:\n- \n- \nBy (time): \nWhat's happening (guests, event, just routine): ";$("#msg").focus()};
+$("#template").onclick=()=>{$("#msg").value="Today I need:\n- \n- \nBy (time): \nWhat's happening (guests, event, routine): ";$("#msg").rows=5;$("#msg").focus()};
 $("#msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value.trim())}});
 </script></body></html>
