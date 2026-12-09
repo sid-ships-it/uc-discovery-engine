@@ -9,7 +9,7 @@ replaced by UC's own availability data. Until then, availability follows simple 
   x weekend     Sat/Sun 0.8
   x busy day    festival weekend scenario 0.45 (pre-festival demand; switch in the app)
   x AC season   April-June 0.4 for AC services (engine: AC mentions peak at ~10% of reviews in Apr-May, 0.7% by Nov)
-Working hours 8:00-20:00, 30-minute start slots. A job must finish before the customer's deadline.
+Working hours 8:00-20:00, 30-minute start slots, earliest start 45 minutes from now (travel time). A job must finish before the customer's deadline.
 Randomness is seeded by (service, date, slot, scenario), so the same question always gives the same slots.
 """
 import datetime as dt, hashlib, re
@@ -44,6 +44,11 @@ SERVICES = {
 
 def canonical(name):
     n = str(name or "")
+    for k in SERVICES:                                  # exact service name first
+        if k.lower() in n.lower():
+            return k
+    if re.search(SERVICES["Living room cleaning"][0], n, re.I):   # "living room/sofa" -> living room
+        return "Living room cleaning"
     for k, (rx, _, _) in SERVICES.items():
         if re.search(rx, n, re.I):
             return k
@@ -55,7 +60,8 @@ def now_ist():
 
 
 def _start_of_search(now):
-    t = now + dt.timedelta(minutes=(30 - now.minute % 30) % 30 or 30)
+    t = now + dt.timedelta(minutes=45)                   # a professional needs at least ~45 min to reach
+    t = t + dt.timedelta(minutes=(30 - t.minute % 30) % 30)
     if t.hour >= 20:
         t = (t + dt.timedelta(days=1)).replace(hour=8, minute=0)
     if t.hour < 8:
