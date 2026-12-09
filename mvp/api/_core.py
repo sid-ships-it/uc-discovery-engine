@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Get it done: a no-slot rescue assistant for home-service bookings.
+"""Get it done: a no-slot rescue assistant for home-service bookings (conversation + simulated slots).
 
 Problem it serves: a regular customer goes to rebook, finds no slot before their deadline, and books a competitor.
 This assistant turns their goal and deadline into the fewest smaller core services that could fit in time, in the
@@ -19,6 +19,7 @@ Agent: a router picks ONE tool per message, each reply shows which tool ran (so 
 Shared by api/agent.py (Vercel, public by design: mentors must test it) and local_server.py (127.0.0.1 only).
 """
 import json, os, re, time, threading, urllib.request, urllib.error
+import _slots
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL = os.environ.get("GEMINI_MODEL", "")          # optional override; otherwise discovered from the key
@@ -144,31 +145,23 @@ How to plan:
 Be honest about trade-offs: separate services mean separate visits and visit fees; sofa/carpet/mattress shampoo can
 stay damp for hours (warn if guests are soon). If the goal cannot be met in time, say what can be. Plain, short English."""
 
-ROUTER = RULES + """
-Decide which ONE tool fits:
-- "plan_rescue": they describe a goal and/or deadline and no earlier options were tried.
-- "replan": the request lists options already tried that had no slot.
-- "answer": a question about the plan, a service, or what to do.
-- "out_of_scope": they ask you to book, call or message someone, get a discount, pay extra for faster service, pay a
-  pro directly, find InstaHelp, or it is not about home services.
-Return JSON: {"tool": "...", "reason": "<one short sentence>"}"""
-
-PLAN = RULES + """
-Make a rescue plan. Return JSON:
-{"realistic": true|false, "summary": "<one sentence: what we'll try>",
- "options": [{"service": "<from the core list>", "why": "<ties to the goal>", "time_needed": "<rough>",
-              "watch_out": "<trade-off or ''>"}],
- "if_nothing_fits": "<one short practical step they can do themselves, only if truly needed, else ''>",
- "next_time": "<when to book next time so this doesn't happen, e.g. 2-3 days ahead; mention festival or summer rush
-               only if relevant to this service>"}
-Order options by: most important for the goal first, then most likely to fit the time. 1 to 3 options."""
-
-REPLAN = PLAN + """
-Some services were already checked and had NO slot. Do NOT suggest those again. Suggest the next best alternatives,
-or say honestly that nothing realistic is left and give the do-it-yourself step and next_time."""
-
-ANSWER = RULES + """
-Answer the question in 2 to 5 short sentences. Return JSON: {"answer": "..."}"""
+AGENT = RULES + """
+You are talking with the customer. Use the conversation so far. Reply with ONE of these tools, as JSON:
+- "ask": the deadline or what they need is unclear. Ask ONE short question (e.g. "What time are the guests arriving?",
+  "Which rooms will guests use?"). Never ask more than needed; if you have enough, plan.
+- "plan": propose the services to check. List candidates in priority order. For each "must" service you may add
+  backups with "fallback_for" set to that service's name (e.g. Living room cleaning as backup for Full home deep cleaning,
+  InstaHelp quick help as the last backup). The app checks real-time (simulated) slots itself; do not invent times.
+- "answer": a question that is not a request for a plan.
+- "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro
+  directly, or anything not about home services.
+Return JSON:
+{"tool": "ask|plan|answer|out_of_scope", "reason": "<one short sentence>",
+ "question": "<for ask>", "answer": "<for answer>",
+ "deadline_hours": <hours from now until the deadline, number, or null if not known>,
+ "candidates": [{"service": "<from the list>", "why": "<ties to the goal>", "priority": "must|nice",
+                 "fallback_for": "<service name or null>", "watch_out": "<trade-off or ''>"}],
+ "next_time": "<when to book next time; mention festival or summer rush only if relevant>"}"""
 
 REFUSE = ("I can't do that here. I don't book, contact professionals, change prices or suggest paying extra. "
           "What I can do: find the smaller services that could still get the job done in time, in the app.")
@@ -177,96 +170,89 @@ BLOCK = re.compile(r"\b(book (it|this|that|for me)|call (him|her|them)|message (
                    r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly)\b", re.I)
 OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outside (the )?app|other apps?|"
                      r"another app|parlou?r)\b", re.I)
-DIY_FALLBACK = ("If none of these has a slot, check InstaHelp quick help in the app for a 1-2 hour tidy-up; "
-                "if that's full too, focus on the bathroom and the room guests will sit in.")
 
 
-AGENT = RULES + """
-First decide which ONE tool fits, then produce that tool's result, all in one JSON reply.
-Tools:
-- "plan_rescue": a goal and/or deadline, and nothing has been checked yet.
-- "replan": some services were already checked (no slot, or available and kept). Never suggest either again;
-  plan only for the part of the goal not yet covered by the kept services.
-- "answer": a question about the plan, a service, or what to do.
-- "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro directly,
-  or anything not about home services.
-For plan_rescue / replan, "result" is:
-{"realistic": true|false, "summary": "<one sentence>",
- "options": [{"service": "<from the core list>", "why": "<ties to the goal>", "time_needed": "<rough>",
-              "watch_out": "<trade-off or ''>"}],
- "if_nothing_fits": "<one short do-it-yourself step only if truly needed, else ''>",
- "next_time": "<when to book next time; mention festival or summer rush only if relevant>"}
- Order options: most important for the goal first, then most likely to fit the time. 1 to 3 options.
-For answer, "result" is {"answer": "<2 to 5 short sentences>"}. For out_of_scope, "result" is {}.
-Return JSON: {"tool": "...", "reason": "<one short sentence>", "result": {...}}"""
+def build_plan(cands, deadline_hours, busy):
+    """Deterministic: check simulated slots for each candidate, pick a time, use fallbacks when a must has no slot."""
+    cands = [c for c in cands if isinstance(c, dict) and not OUTSIDE.search(str(c.get("service", "")) + " " + str(c.get("why", "")))]
+    for c in cands:
+        c["service"] = _slots.canonical(c.get("service")) or str(c.get("service", ""))[:60]
+    used, plan, missed, checks = set(), [], [], []
+    def pick(c):
+        r = _slots.slots(c["service"], deadline_hours, busy)
+        checks.append({"service": c["service"], "free": len(r["fits"])})
+        free = [t for t in r["fits"] if t not in used]
+        return r, free
+    mains = [c for c in cands if not c.get("fallback_for")]
+    for c in mains:
+        r, free = pick(c)
+        if free:
+            used.add(free[0])
+            plan.append({**c, "slot": free[0], "other_slots": free[1:], "minutes": r.get("minutes"),
+                         "instahelp": c["service"].startswith("InstaHelp")})
+            continue
+        backup = None
+        for b in [x for x in cands if str(x.get("fallback_for", "")).lower() == c["service"].lower()]:
+            rb, fb = pick(b)
+            if fb:
+                used.add(fb[0])
+                backup = {**b, "slot": fb[0], "other_slots": fb[1:], "minutes": rb.get("minutes"),
+                          "instead_of": c["service"], "instahelp": b["service"].startswith("InstaHelp")}
+                break
+        if backup:
+            plan.append(backup)
+        missed.append({"service": c["service"], "earliest": r.get("earliest_after"), "covered_by": backup and backup["service"]})
+    return plan, missed, checks
 
 
 def run_agent(data):
+    hist = [h for h in (data.get("history") or []) if isinstance(h, dict)][-8:]
     msg = redact(str(data.get("message", "")))[:MAX_CHARS]
-    goal = redact(str(data.get("goal", "")))[:300]
-    deadline = str(data.get("deadline", ""))[:60]
-    tried = [t for t in (data.get("tried") or []) if isinstance(t, dict)][:10]
-    no_slot = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "no_slot"]
-    kept = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "available"]
-    ctx = (f"Goal: {goal or '(not given)'}\nDeadline: {deadline or '(not given)'}\n"
-           f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\n"
-           f"Already confirmed AVAILABLE (customer is keeping these; do not suggest again, plan only for what is "
-           f"still missing): {', '.join(kept) or 'none'}\nCustomer message: {msg or '(none)'}")
-    if BLOCK.search(msg + " " + goal):                   # deterministic guardrail, never left to the model
+    busy = bool(data.get("busy"))
+    if BLOCK.search(msg):
         return {"tool": "out_of_scope", "reason": "Request to book, pay extra, a discount, or pay a pro directly",
                 "result": {"answer": REFUSE}}
-    out = gemini(AGENT, ctx, '{"tool":"...","reason":"...","result":{...}}')
-    tool = out.get("tool") if out.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
-    res = out.get("result") if isinstance(out.get("result"), dict) else {}
-    if (no_slot or kept) and tool == "plan_rescue":
-        tool = "replan"                                  # deterministic: tried options always mean re-plan
-    if tool == "out_of_scope":
-        res = {"answer": REFUSE}
-    elif tool in ("plan_rescue", "replan"):
-        keep = []                                        # deterministic post-check: drop no-slot or banned options
-        for o in [o for o in (res.get("options") or []) if isinstance(o, dict)][:3]:
-            sv = str(o.get("service", "")).lower()
-            if any(n.lower() and n.lower() in sv for n in no_slot + kept) or OUTSIDE.search(sv + " " + str(o.get("why", ""))):
-                continue
-            o["instahelp"] = bool(re.search(r"insta ?help", sv))     # tracked: does not count toward the metric
-            keep.append(o)
-        res["options"] = keep
-        if OUTSIDE.search(str(res.get("if_nothing_fits", ""))):  # never send the customer outside the app
-            res["if_nothing_fits"] = DIY_FALLBACK
-    elif not res.get("answer"):
-        res = {"answer": "Sorry, I couldn't work that out. Try picking what you need and by when."}
+    convo = "\n".join(f"{'Customer' if h.get('role') == 'user' else 'Assistant'}: {redact(str(h.get('text', '')))[:400]}"
+                      for h in hist)
+    now = _slots.now_ist()
+    asks = sum(1 for h in hist if h.get("tool") == "ask")
+    ctx = (f"Current time: {now:%A %d %b, %I:%M %p}. Scenario: {'busy festival weekend' if busy else 'normal day'}.\n"
+           f"Conversation so far:\n{convo or '(none)'}\nCustomer: {msg}"
+           + ("\nYou have already asked enough questions: make a plan now with sensible assumptions." if asks >= 2 else ""))
+    out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
+    tool = out.get("tool") if out.get("tool") in ("ask", "plan", "answer", "out_of_scope") else "plan"
+    if tool == "ask" and asks >= 2:
+        tool = "plan"
+    res = {"answer": REFUSE} if tool == "out_of_scope" else {}
+    if tool == "ask":
+        res = {"question": str(out.get("question") or "When do you need it done by?")}
+    elif tool == "answer":
+        res = {"answer": str(out.get("answer") or "Tell me what you need done, and by when.")}
+    elif tool == "plan":
+        dl = out.get("deadline_hours")
+        try:
+            dl = max(0.5, min(float(dl), 96))
+        except (TypeError, ValueError):
+            dl = 24
+        plan, missed, checks = build_plan(out.get("candidates") or [], dl, busy)
+        res = {"deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
+               "next_time": str(out.get("next_time") or ""), "simulated": True,
+               "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res}
 
 
 def mock(system, user):
-    if "First decide which ONE tool" in system:
-        tried = user.split("NO slot:")[1].split("\n")[0]
-        if "none" not in tried:
-            return {"tool": "replan", "reason": "mock", "result": {"realistic": True, "summary": "x",
-                    "options": [{"service": "kitchen cleaning", "why": "m", "time_needed": "2h", "watch_out": ""},
-                                {"service": "bathroom cleaning", "why": "filtered", "time_needed": "", "watch_out": ""}],
-                    "next_time": "Book 2-3 days ahead."}}
-        if re.search(r"what|how|\?", user.split("Customer message:")[-1], re.I):
-            return {"tool": "answer", "reason": "mock", "result": {"answer": "Mock answer."}}
-        return [{"tool": "plan_rescue", "reason": "mock", "result": {"realistic": True, "summary": "x",
-                 "options": [{"service": "bathroom cleaning", "why": "m", "time_needed": "1h", "watch_out": ""}],
-                 "next_time": "Book ahead."}}][0]
-    if "Decide which ONE tool" in system:
-        if "NO slot: none" not in user:
-            return {"tool": "replan", "reason": "mock"}
-        if re.search(r"\?\s*$|what|how", user.split("Customer message:")[-1], re.I):
-            return {"tool": "answer", "reason": "mock"}
-        return {"tool": "plan_rescue", "reason": "mock"}
-    if "Make a rescue plan" in system:
-        opts = [{"service": "bathroom cleaning", "why": "Guests will use it", "time_needed": "1 to 2 hours", "watch_out": ""},
-                {"service": "sofa cleaning", "why": "Living room is where guests sit", "time_needed": "1 hour",
-                 "watch_out": "Shampoo can stay damp for hours"}]
-        if "bathroom cleaning" in user.split("NO slot:")[1].split("\n")[0]:
-            opts = [{"service": "kitchen cleaning", "why": "mock replan", "time_needed": "2 hours", "watch_out": ""},
-                    {"service": "bathroom cleaning", "why": "should be filtered out", "time_needed": "", "watch_out": ""}]
-        return {"realistic": True, "summary": "Try smaller jobs.", "options": opts,
-                "if_nothing_fits": "", "next_time": "Book deep cleans 2 to 3 days ahead."}
-    return {"answer": "Mock answer."}
+    last = user.split("Customer:")[-1].lower()
+    if "pm" not in last and "hour" not in last and "tonight" not in last:
+        return {"tool": "ask", "reason": "deadline unclear", "question": "What time are the guests arriving?"}
+    return {"tool": "plan", "reason": "mock", "deadline_hours": 5, "candidates": [
+        {"service": "Full home deep cleaning", "why": "whole home", "priority": "must", "fallback_for": None},
+        {"service": "Living room cleaning", "why": "guests sit here", "priority": "must", "fallback_for": "Full home deep cleaning"},
+        {"service": "InstaHelp quick help", "why": "tidy up", "priority": "must", "fallback_for": "Full home deep cleaning"},
+        {"service": "Bathroom cleaning", "why": "guests use it", "priority": "must", "fallback_for": None},
+        {"service": "Haircut", "why": "event", "priority": "nice", "fallback_for": None},
+        {"service": "local salon", "why": "should be dropped", "priority": "nice", "fallback_for": None}],
+        "next_time": "Book 2 to 3 days ahead."}
 
 
 def handle(raw_body, ip):
@@ -278,8 +264,8 @@ def handle(raw_body, ip):
         return 429, {"error": why}
     try:
         data = json.loads(raw_body or b"{}")
-        if not (str(data.get("message", "")).strip() or str(data.get("goal", "")).strip()):
-            return 400, {"error": "Tell me what you need done, or pick a chip."}
+        if not str(data.get("message", "")).strip():
+            return 400, {"error": "Tell me what you need done, and by when."}
         return 200, run_agent(data)
     except RuntimeError as e:
         return 503, {"error": str(e)}

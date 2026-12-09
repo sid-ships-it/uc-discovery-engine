@@ -3,90 +3,73 @@
 <style>
 :root{--ink:#111;--muted:#555;--line:#ddd;--brand:#1F4E79;--good:#1b6e3c;--bad:#8a1c1c;--bg:#fafafa}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{max-width:720px;margin:auto;padding:16px}h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 12px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.lbl{font-weight:600;margin:10px 0 4px}.chips button{background:#fff;color:var(--ink);border:1px solid #bbb;border-radius:999px;padding:6px 12px;margin:4px 6px 0 0;font:inherit;font-size:15px;cursor:pointer}
-.chips button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-textarea{width:100%;min-height:64px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
-.go{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:var(--brand);color:#fff;cursor:pointer;margin-top:10px}
-.go:disabled{opacity:.5}.opt{border-left:5px solid var(--brand)}.opt.ok{border-left-color:var(--good)}.opt.no{border-left-color:var(--bad);opacity:.7}
-.opt button{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer;border:1px solid var(--good);background:#fff;color:var(--good)}
-.opt button.n{border-color:var(--bad);color:var(--bad)}.tool{font-size:14px;color:var(--muted)}.warn{color:#7a4a00}
-.small{font-size:14px;color:var(--muted)}.err{color:var(--bad)}.tip{background:#f1f4f8;border-radius:8px;padding:10px}.opt button.sel{background:var(--good);color:#fff}.opt button.n.sel{background:var(--bad);color:#fff}.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0}.final{border-left:5px solid var(--good)}
+.wrap{max-width:720px;margin:auto;padding:16px 16px 120px}h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 8px}
+.sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px;font-size:15px}
+.sim button{font:inherit;font-size:15px;border:1px solid #bbb;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}.sim button.on{background:#7a4a00;color:#fff;border-color:#7a4a00}
+.msg{margin:10px 0;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}.me{background:var(--brand);color:#fff;margin-left:auto}
+.bot{background:#fff;border:1px solid var(--line)}.tool{font-size:13px;color:var(--muted);margin-bottom:4px}
+.item{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+.item.off{opacity:.45;border-left-color:#aaa}.miss{border-left-color:var(--bad)}.warn{color:#7a4a00}.small{font-size:14px;color:var(--muted)}
+select,button.x{font:inherit;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid #bbb;background:#fff;margin:6px 6px 0 0;cursor:pointer}
+.go{font:inherit;padding:9px 14px;border-radius:8px;border:0;background:var(--brand);color:#fff;cursor:pointer;margin:8px 6px 0 0}
+.composer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line)}
+.composer .in{max-width:720px;margin:auto;padding:10px 16px;display:flex;gap:8px}
+textarea{flex:1;min-height:48px;max-height:140px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:10px}
+.tip{background:#f1f4f8;border-radius:8px;padding:8px 10px;margin-top:8px}.err{color:var(--bad)}
 </style></head><body><div class="wrap">
 <h1>Get it done</h1>
-<p class="sub">No slot for what you wanted? Tell me the goal and the deadline. I'll find smaller services that could still get it done in time, in the app.</p>
-
-<div class="card">
-<div class="lbl">What do you need?</div>
-<div class="chips" id="goal">
-<button>Home clean before guests</button><button>Deep clean whole home</button><button>Bathroom clean</button>
-<button>Kitchen clean</button><button>Salon at home before an event</button><button>AC not cooling</button></div>
-<div class="lbl">By when?</div>
-<div class="chips" id="deadline"><button>In 2 hours</button><button>In 5 hours</button><button>Today</button><button>Tomorrow</button><button>This weekend</button></div>
-<div class="lbl">Anything else? (optional)</div>
-<textarea id="msg" placeholder="e.g. The app shows no deep clean for 4 hours. Guests will use the bathroom and sit in the living room."></textarea>
-<button class="go" id="go">Find a way</button>
-<p class="small">I can't book, see live slots, contact anyone, or change prices. You check each option in the app and tell me if it's free.
-Don't type phone numbers or addresses; numbers are removed before anything is sent to the AI.</p>
+<p class="sub">No slot for what you wanted? Tell me what you need and by when. I'll check what's free and build a plan, in the app.</p>
+<div class="sim"><b>Prototype:</b> slots are <b>simulated</b>. In the UC app this would read live availability.
+ <span>Day:</span><button id="normal" class="on">Normal day</button><button id="busy">Busy festival weekend</button></div>
+<div id="chat"><div class="msg bot">Hi! What do you need done, and when? For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, and I want a haircut.”</div></div>
+<p class="small">I can't book, contact anyone or change prices. Don't type phone numbers or addresses; they're removed before anything is sent to the AI.
+Prototype for a product case study, not affiliated with any company. Uses Google Gemini.</p>
 </div>
-<div id="out"></div>
-<p class="small">Prototype for a product case study. Not affiliated with any company. Uses Google Gemini to read your text.</p>
-</div>
+<div class="composer"><div class="in"><textarea id="msg" placeholder="Type what you need and by when…"></textarea><button class="go" id="send">Send</button></div></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-// kept: services marked available (stay in the plan); noslot: marked no slot; marks: current options' marks
-let st={goal:"",deadline:"",kept:[],noslot:[],plan:null,marks:{},tool:"",reason:""};
-function chips(id,key){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove("on"));b.classList.add("on");st[key]=b.textContent})}
-chips("goal","goal");chips("deadline","deadline");
-async function ask(){
-  const message=$("#msg").value.trim();
-  if(!st.goal&&!message){$("#out").innerHTML='<div class="card err">Pick what you need, or type it.</div>';return}
-  $("#go").disabled=true;$("#out").insertAdjacentHTML("afterbegin",'<div class="card small" id="wait">Working out a plan…</div>');
-  const tried=[...st.kept.map(o=>({service:o.service,status:"available"})),...st.noslot.map(s=>({service:s,status:"no_slot"}))];
+let history=[], busy=false, plans={}, n=0;
+function add(html,cls){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`);window.scrollTo(0,document.body.scrollHeight)}
+$("#normal").onclick=()=>{busy=false;$("#normal").classList.add("on");$("#busy").classList.remove("on")};
+$("#busy").onclick=()=>{busy=true;$("#busy").classList.add("on");$("#normal").classList.remove("on")};
+async function send(text){
+  if(!text) return; add(esc(text),"me"); $("#msg").value=""; $("#send").disabled=true;
+  add('<span class="small">Checking…</span>',"bot"); const wait=$("#chat").lastElementChild;
   try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({goal:st.goal,deadline:st.deadline,message,tried})});
-    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error");
-    st.tool=d.tool;st.reason=d.reason;st.plan=d.result||{};st.marks={};render()}
-  catch(e){const w=$("#wait"); if(w) w.outerHTML=`<div class="card err">${esc(e.message)}</div>`}
-  $("#go").disabled=false}
-function render(){
-  const r=st.plan||{};let h=`<div class="card"><p class="tool">Tool used: <b>${esc(st.tool)}</b>${st.reason?" · "+esc(st.reason):""}</p>`;
-  if(st.tool==="plan_rescue"||st.tool==="replan"){
-    if(r.realistic===false) h+=`<p class="warn"><b>Honestly, not all of this may be doable in time.</b></p>`;
-    h+=`<p>${esc(r.summary)}</p>`;
-    if(st.kept.length) h+=`<p class="small">In your plan so far:</p>`+st.kept.map(o=>`<div class="card opt ok"><b>${esc(o.service)}</b> <span class="small">· available</span></div>`).join("");
-    if(st.noslot.length) h+=`<p class="small">No slot:</p>`+st.noslot.map(s=>`<div class="card opt no"><b>${esc(s)}</b></div>`).join("");
-    const opts=(r.options||[]).map((o,i)=>{const m=st.marks[i];return `<div class="card opt ${m==="ok"?"ok":m==="no"?"no":""}">
-      <b>${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>${o.instahelp?' <span class="small">· quick help (fallback)</span>':""}
-      <div>${esc(o.why)}</div>${o.watch_out?`<div class="warn">Watch out: ${esc(o.watch_out)}</div>`:""}
-      <div class="small">Check this in the app, then mark it here.</div>
-      <button class="${m==="ok"?"sel":""}" data-ok="${i}">Available</button><button class="n ${m==="no"?"sel":""}" data-no="${i}">No slot</button></div>`}).join("");
-    h+=opts||'<p>No more realistic options.</p>';
-    if(r.if_nothing_fits) h+=`<p><b>If nothing fits:</b> ${esc(r.if_nothing_fits)}</p>`;
-    if(r.next_time) h+=`<div class="tip"><b>Next time:</b> ${esc(r.next_time)}</div>`;
-    const marked=Object.keys(st.marks).length, total=(r.options||[]).length;
-    h+=`<div class="bar"><span class="small">Marked ${marked} of ${total}.</span><br>
-      <button class="go" id="more" ${Object.values(st.marks).includes("no")?"":"disabled"}>Find more for what's left</button>
-      <button class="go" id="done" ${st.kept.length||Object.values(st.marks).includes("ok")?"":"disabled"}>This is my plan</button></div>`;
-  }else h+=`<p>${esc(r.answer)}</p>`;
-  $("#out").innerHTML=h+"</div>"}
-function commit(){ // move current marks into kept / noslot
-  (st.plan.options||[]).forEach((o,i)=>{if(st.marks[i]==="ok") st.kept.push(o); if(st.marks[i]==="no") st.noslot.push(o.service)});st.marks={}}
-$("#out").onclick=e=>{const t=e.target;
-  if(t.dataset.ok!==undefined){st.marks[t.dataset.ok]=st.marks[t.dataset.ok]==="ok"?undefined:"ok";if(!st.marks[t.dataset.ok])delete st.marks[t.dataset.ok];render()}
-  if(t.dataset.no!==undefined){st.marks[t.dataset.no]=st.marks[t.dataset.no]==="no"?undefined:"no";if(!st.marks[t.dataset.no])delete st.marks[t.dataset.no];render()}
-  if(t.id==="more"){commit();ask()}
-  if(t.id==="done"){commit();final()}
-  if(t.id==="copy"){navigator.clipboard.writeText(st.kept.map((o,i)=>`${i+1}. ${o.service}`).join("\n")).then(()=>t.textContent="Copied")}
-  if(t.id==="restart"){st.kept=[];st.noslot=[];st.plan=null;st.marks={};$("#out").innerHTML=""}};
-function final(){
-  $("#out").innerHTML=`<div class="card final"><h2 style="margin:0 0 6px">Your plan</h2>
-   <p class="small">Book these in the app, in this order:</p>
-   <ol>${st.kept.map(o=>`<li><b>${esc(o.service)}</b> · ${esc(o.time_needed)}${o.watch_out?`<br><span class="warn">${esc(o.watch_out)}</span>`:""}</li>`).join("")}</ol>
-   ${st.plan&&st.plan.next_time?`<div class="tip"><b>Next time:</b> ${esc(st.plan.next_time)}</div>`:""}
-   <button class="go" id="copy">Copy list</button> <button class="go" id="restart">Start over</button></div>`}
-$("#go").onclick=()=>{st.kept=[];st.noslot=[];st.marks={};$("#out").innerHTML="";ask()};
+      body:JSON.stringify({message:text,history,busy})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); wait.remove();
+    history.push({role:"user",text}); reply(d)}
+  catch(e){wait.innerHTML=`<span class="err">${esc(e.message)}</span>`}
+  $("#send").disabled=false}
+function reply(d){
+  const r=d.result||{}, tool=`<div class="tool">Tool: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</div>`;
+  if(d.tool==="ask"){add(tool+esc(r.question),"bot");history.push({role:"assistant",text:r.question,tool:"ask"});return}
+  if(d.tool!=="plan"){add(tool+esc(r.answer),"bot");history.push({role:"assistant",text:r.answer,tool:d.tool});return}
+  const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true}));
+  let h=tool+`<b>Here's what I found</b> <span class="small">(simulated slots · ${esc(r.scenario)} · now ${esc(r.now)} · deadline in ${esc(r.deadline_hours)} h)</span><div id="${id}"></div>`;
+  if(r.missed&&r.missed.length) h+=`<p class="small" style="margin-top:8px">Couldn't fit before your deadline:</p>`+r.missed.map(m=>`<div class="item miss"><b>${esc(m.service)}</b>
+    <div class="small">${m.covered_by?`Covered instead by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free: ${esc(m.earliest)} (finishes after your deadline)`:"No free slot in the next few days."}</div></div>`).join("");
+  if(r.next_time) h+=`<div class="tip"><b>Next time:</b> ${esc(r.next_time)}</div>`;
+  h+=`<button class="go" data-final="${id}">This is my plan</button>`;
+  add(h,"bot"); draw(id);
+  history.push({role:"assistant",text:"Plan: "+r.plan.map(p=>`${p.service} at ${p.slot}`).join("; ")+(r.missed.length?"; could not fit: "+r.missed.map(m=>m.service).join(", "):""),tool:"plan"})}
+function draw(id){
+  $("#"+id).innerHTML=plans[id].length?plans[id].map((p,i)=>`<div class="item ${p.on?"":"off"}">
+    <b>${esc(p.service)}</b> · <b>${esc(p.slot)}</b>${p.minutes?` <span class="small">(${p.minutes} min)</span>`:""}${p.instahelp?' <span class="small">· quick help, fallback</span>':""}
+    ${p.instead_of?`<div class="small">Instead of ${esc(p.instead_of)}, which has no slot in time</div>`:""}
+    <div>${esc(p.why)}</div>${p.watch_out?`<div class="warn">Watch out: ${esc(p.watch_out)}</div>`:""}
+    ${p.other_slots&&p.other_slots.length?`<select data-time="${id}:${i}"><option>${esc(p.slot)}</option>${p.other_slots.map(t=>`<option>${esc(t)}</option>`).join("")}</select>`:""}
+    <button class="x" data-tog="${id}:${i}">${p.on?"Remove":"Add back"}</button></div>`).join(""):'<p>Nothing fits before your deadline.</p>'}
+document.addEventListener("change",e=>{const k=e.target.dataset.time;if(!k)return;const[id,i]=k.split(":");const p=plans[id][i];
+  p.other_slots=[p.slot,...p.other_slots].filter(t=>t!==e.target.value);p.slot=e.target.value;draw(id)});
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.dataset.tog){const[id,i]=t.dataset.tog.split(":");plans[id][i].on=!plans[id][i].on;draw(id)}
+  if(t.dataset.final){const ps=plans[t.dataset.final].filter(p=>p.on);
+    add(`<b>Your plan</b> <span class="small">(simulated slots)</span><ol>${ps.map(p=>`<li><b>${esc(p.service)}</b> at ${esc(p.slot)}</li>`).join("")}</ol>
+      <span class="small">In the UC app you'd book these slots. Here, nothing is booked.</span><br><button class="go" id="copy">Copy</button>`,"bot");
+    const txt=ps.map((p,i)=>`${i+1}. ${p.service} at ${p.slot}`).join("\n");
+    $("#chat").lastElementChild.querySelector("#copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied")}});
+$("#send").onclick=()=>send($("#msg").value.trim());
+$("#msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value.trim())}});
 </script></body></html>

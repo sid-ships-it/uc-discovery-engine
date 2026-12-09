@@ -1,0 +1,105 @@
+"""Simulated slot availability for the prototype (labelled as simulated everywhere in the app).
+
+The MVP cannot read Urban Company's live slots (no scraping, no account access). In the real app this module would be
+replaced by UC's own availability data. Until then, availability follows simple rules that can be explained:
+
+  base chance a 30-min start slot is free, by service (deep cleans need a long free block, so they are scarcest)
+  x lead time   within 2 hours 0.4, 2-6 hours 0.7, later 1.0   (same-day is hardest: reviews and interviews say so)
+  x evening     after 5 pm 0.7
+  x weekend     Sat/Sun 0.8
+  x busy day    festival weekend scenario 0.45 (pre-festival demand; switch in the app)
+  x AC season   April-June 0.4 for AC services (engine: AC mentions peak at ~10% of reviews in Apr-May, 0.7% by Nov)
+Working hours 8:00-20:00, 30-minute start slots. A job must finish before the customer's deadline.
+Randomness is seeded by (service, date, slot, scenario), so the same question always gives the same slots.
+"""
+import datetime as dt, hashlib, re
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+# service: (match pattern, minutes, base chance a start slot is free)
+SERVICES = {
+    "Bathroom cleaning":        (r"bath ?room|washroom|toilet", 90, 0.55),
+    "Kitchen cleaning":         (r"kitchen", 120, 0.50),
+    "Sofa cleaning":            (r"sofa|couch", 60, 0.45),
+    "Living room cleaning":     (r"living ?room|hall|drawing room", 90, 0.50),
+    "Full home deep cleaning":  (r"deep|full home|whole home|entire home", 300, 0.20),
+    "Carpet cleaning":          (r"carpet|rug", 60, 0.45),
+    "Mattress cleaning":        (r"mattress", 60, 0.45),
+    "Balcony cleaning":         (r"balcony", 60, 0.55),
+    "Haircut":                  (r"hair ?cut|haircut|trim", 45, 0.55),
+    "Facial":                   (r"facial|clean ?up", 60, 0.45),
+    "Manicure and pedicure":    (r"mani|pedi", 75, 0.50),
+    "Waxing":                   (r"wax", 45, 0.55),
+    "Threading":                (r"thread", 20, 0.60),
+    "Makeup":                   (r"make ?up", 60, 0.35),
+    "Massage":                  (r"massage|spa", 60, 0.40),
+    "AC service":               (r"\bac\b|a\.c|air ?condition", 60, 0.50),
+    "Plumber":                  (r"plumb|tap|leak", 60, 0.60),
+    "Electrician":              (r"electric|switch|wiring", 60, 0.60),
+    "Carpenter":                (r"carpent", 60, 0.50),
+    "Pest control":             (r"pest|cockroach|termite", 90, 0.40),
+    "InstaHelp quick help":     (r"insta ?help|quick help", 90, 0.45),
+}
+
+
+def canonical(name):
+    n = str(name or "")
+    for k, (rx, _, _) in SERVICES.items():
+        if re.search(rx, n, re.I):
+            return k
+    return None
+
+
+def now_ist():
+    return dt.datetime.now(IST).replace(second=0, microsecond=0)
+
+
+def _start_of_search(now):
+    t = now + dt.timedelta(minutes=(30 - now.minute % 30) % 30 or 30)
+    if t.hour >= 20:
+        t = (t + dt.timedelta(days=1)).replace(hour=8, minute=0)
+    if t.hour < 8:
+        t = t.replace(hour=8, minute=0)
+    return t
+
+
+def _free(service, t, now, busy):
+    _, mins, base = SERVICES[service]
+    hours_ahead = (t - now).total_seconds() / 3600
+    p = base * (0.4 if hours_ahead < 2 else 0.7 if hours_ahead < 6 else 1.0)
+    if t.hour >= 17:
+        p *= 0.7
+    if t.weekday() >= 5:
+        p *= 0.8
+    if busy:
+        p *= 0.45
+    if service == "AC service" and t.month in (4, 5, 6):
+        p *= 0.4
+    h = int(hashlib.sha1(f"{service}|{t:%Y-%m-%d %H:%M}|{busy}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+    return h < p
+
+
+def slots(service, deadline_hours, busy=False, now=None, limit=4):
+    """Free start times for a service that finish before the deadline. Also the earliest slot after it."""
+    service = canonical(service) or service
+    if service not in SERVICES:
+        return {"service": service, "known": False, "fits": [], "earliest_after": None}
+    now = now or now_ist()
+    mins = SERVICES[service][1]
+    deadline = now + dt.timedelta(hours=float(deadline_hours or 48))
+    t, fits, after = _start_of_search(now), [], None
+    for _ in range(24 * 2 * 4):                          # search up to 4 days ahead
+        if 8 <= t.hour < 20 and _free(service, t, now, busy):
+            if t + dt.timedelta(minutes=mins) <= deadline:
+                if len(fits) < limit:
+                    fits.append(t)
+            elif after is None:
+                after = t
+        if after and len(fits) >= limit:
+            break
+        t += dt.timedelta(minutes=30)
+        if t.hour >= 20:
+            t = (t + dt.timedelta(days=1)).replace(hour=8, minute=0)
+    fmt = lambda x: x.strftime("%a %-I:%M %p")
+    return {"service": service, "known": True, "minutes": mins,
+            "fits": [fmt(x) for x in fits], "earliest_after": fmt(after) if after else None}
