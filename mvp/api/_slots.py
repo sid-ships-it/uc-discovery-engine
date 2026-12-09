@@ -7,7 +7,8 @@ replaced by UC's own availability data. Until then, availability follows simple 
   x lead time   within 2 hours 0.4, 2-6 hours 0.7, later 1.0   (same-day is hardest: reviews and interviews say so)
   x evening     after 5 pm 0.7
   x weekend     Sat/Sun 0.8
-  x busy day    festival weekend scenario 0.45 (pre-festival demand; switch in the app)
+  x busy day    festival weekend scenario 0.45 (pre-festival demand; switch in the app); InstaHelp 0.75 and no
+                same-day penalty, since it is built for short notice
   x AC season   April-June 0.4 for AC services (engine: AC mentions peak at ~10% of reviews in Apr-May, 0.7% by Nov)
 Working hours 8:00-20:00, 30-minute start slots, earliest start 45 minutes from now (travel time). A job must finish before the customer's deadline.
 Randomness is seeded by (service, date, slot, scenario), so the same question always gives the same slots.
@@ -38,7 +39,7 @@ SERVICES = {
     "Electrician":              (r"electric|switch|wiring", 60, 0.60),
     "Carpenter":                (r"carpent", 60, 0.50),
     "Pest control":             (r"pest|cockroach|termite", 90, 0.40),
-    "InstaHelp quick help":     (r"insta ?help|quick help", 90, 0.45),
+    "InstaHelp quick help":     (r"insta ?help|quick help", 90, 0.70),
 }
 
 
@@ -80,13 +81,13 @@ def _start_of_search(now):
 def _free(service, t, now, busy):
     _, mins, base = SERVICES[service]
     hours_ahead = (t - now).total_seconds() / 3600
-    p = base * (0.4 if hours_ahead < 2 else 0.7 if hours_ahead < 6 else 1.0)
+    p = base * (1.0 if service.startswith("InstaHelp") else 0.4 if hours_ahead < 2 else 0.7 if hours_ahead < 6 else 1.0)
     if t.hour >= 17:
         p *= 0.7
     if t.weekday() >= 5:
         p *= 0.8
     if busy:
-        p *= 0.45
+        p *= 0.75 if service.startswith("InstaHelp") else 0.45   # quick-help pool is built for short notice
     if service == "AC service" and t.month in (4, 5, 6):
         p *= 0.4
     h = int(hashlib.sha1(f"{service}|{t:%Y-%m-%d %H:%M}|{busy}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
