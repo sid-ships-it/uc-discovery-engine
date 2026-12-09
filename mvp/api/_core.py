@@ -153,6 +153,9 @@ You are talking with the customer. Use the conversation so far. Reply with ONE o
 - "plan": propose the services to check. List candidates in priority order. For each "must" service you may add
   backups with "fallback_for" set to that service's name (e.g. Living room cleaning as backup for Full home deep cleaning,
   InstaHelp quick help as the last backup). The app checks real-time (simulated) slots itself; do not invent times.
+  Use the right service: AC not cooling or AC repair -> AC service; leaking tap or pipe -> Plumber; switches, wiring,
+  fans -> Electrician. If "clean the whole house" or "deep clean" is unclear (which rooms, deep clean or quick tidy)
+  and the deadline is under 5 hours, ask which rooms matter most.
 - "answer": a question about home services that is not a request for a plan. NEVER answer anything unrelated to home
   services (poems, jokes, coding, general knowledge): that is out_of_scope.
 If a message mixes something you cannot do (call me, book it, contact a pro) with a real need, use "plan" for the need;
@@ -276,7 +279,14 @@ def run_agent(data):
         except (TypeError, ValueError):
             dl = 24
         plan, missed, checks = build_plan(out.get("candidates") or [], dl, busy, now)
-        note = ("I can't call, message or book for you, but here's what's free in time." if CANT_DO.search(msg) else "")
+        wants_call = re.search(r"\b(call|phone|ring|message|whatsapp|text) me\b", msg, re.I)
+        wants_book = re.search(r"\bbook\b", msg, re.I)
+        note = ("I can't call or message you, but here's what's free in time." if wants_call else
+                "I can't book for you, but here's what's free in time. You book it in the app." if wants_book else "")
+        if not plan and asks < 2:                       # nothing fits: ask what matters most instead of an empty plan
+            q = ("Nothing can be finished in that time. Which room or service matters most, "
+                 "or could some of it wait until later today or tomorrow?")
+            return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
         res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
                "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
