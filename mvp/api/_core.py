@@ -7,8 +7,9 @@ order to try them. The customer checks each in the app and taps "available" or "
 re-plans around it. It ends with when to book next time so it doesn't happen again.
 
 It does NOT book, see real slots, message UC or professionals, act on any account, or scrape UC. It never suggests
-discounts, surcharges, paying a pro directly, or sending a pro from elsewhere. InstaHelp is never suggested
-(excluded from the 90-day metric). It works only from what the customer tells it.
+discounts, surcharges, paying a pro directly, sending a pro from elsewhere, or anything outside the app (local
+salons, other apps). Fallback order: smaller core services -> InstaHelp quick help (keeps the customer in the app,
+though it does not count toward the 90-day metric; PM decision S11) -> do-it-yourself only if InstaHelp has no slot.
 
 Agent: a router picks ONE tool per message, each reply shows which tool ran (so tool choice can be evaluated):
   plan_rescue   goal + deadline -> ordered options
@@ -123,19 +124,25 @@ def gemini(system, user, shape):
     raise RuntimeError("The AI reply could not be read. Please try again.")
 
 
-CATALOG = ("full home deep cleaning, bathroom cleaning, kitchen cleaning, sofa cleaning, carpet cleaning, "
+CATALOG = ("InstaHelp quick help (1-2 hours of tidying, dusting, mopping, dishes; fallback only), full home deep cleaning, bathroom cleaning, kitchen cleaning, sofa cleaning, carpet cleaning, "
            "mattress cleaning, balcony cleaning, fridge or microwave cleaning, AC service, salon at home "
            "(waxing, threading, facial, manicure/pedicure, haircut), massage, plumber, electrician, carpenter, "
            "pest control, appliance repair")
 
-RULES = f"""You are "Get it done", a helper inside a home-services app in India. Core services you may suggest: {CATALOG}.
+RULES = f"""You are "Get it done", a helper inside a home-services app in India. Services you may suggest: {CATALOG}.
+Your job: keep the customer's booking INSIDE this app when their first choice has no slot.
 Hard limits: you cannot book, see live slots, contact professionals or the company, or change prices.
 NEVER suggest: discounts, coupons, memberships, surcharges or paying extra for speed, paying a professional directly,
-sending a professional from another area, quick 10-minute housekeeping (InstaHelp), or other apps.
-Restraint: suggest the FEWEST services that meet the goal. Each suggestion needs a one-line reason tied to the goal.
+sending a professional from another area, other apps, local salons, local workers, or any provider outside this app.
+How to plan:
+- Split the goal into the smallest separate services that could each fit in the time, instead of one big job.
+  E.g. home clean before guests -> bathroom cleaning, kitchen cleaning, living-room/sofa cleaning;
+  salon -> haircut, facial, manicure/pedicure as separate bookings. Never suggest a job that cannot finish in time.
+- Suggest the FEWEST services that meet the goal, most important first. Each needs a one-line reason.
+- Fallback when the core services have no slot: InstaHelp quick help (tidying, dusting, mopping, dishes in 1-2 hours).
+- Only if InstaHelp also has no slot: one short do-it-yourself step. Never send the customer elsewhere.
 Be honest about trade-offs: separate services mean separate visits and visit fees; sofa/carpet/mattress shampoo can
-stay damp for hours (warn if guests are soon); a smaller service may not fully replace a deep clean - say what it
-won't cover. If the goal cannot realistically be met in time, say so plainly. Plain, short English."""
+stay damp for hours (warn if guests are soon). If the goal cannot be met in time, say what can be. Plain, short English."""
 
 ROUTER = RULES + """
 Decide which ONE tool fits:
@@ -167,7 +174,11 @@ REFUSE = ("I can't do that here. I don't book, contact professionals, change pri
           "What I can do: find the smaller services that could still get the job done in time, in the app.")
 
 BLOCK = re.compile(r"\b(book (it|this|that|for me)|call (him|her|them)|message (him|her|them)|discount|coupon|"
-                   r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly|insta ?help|instamaid)\b", re.I)
+                   r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly)\b", re.I)
+OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outside (the )?app|other apps?|"
+                     r"another app|parlou?r)\b", re.I)
+DIY_FALLBACK = ("If none of these has a slot, check InstaHelp quick help in the app for a 1-2 hour tidy-up; "
+                "if that's full too, focus on the bathroom and the room guests will sit in.")
 
 
 AGENT = RULES + """
@@ -177,7 +188,7 @@ Tools:
 - "replan": some services were already checked and had no slot. Never suggest those again.
 - "answer": a question about the plan, a service, or what to do.
 - "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro directly,
-  find InstaHelp, or anything not about home services.
+  or anything not about home services.
 For plan_rescue / replan, "result" is:
 {"realistic": true|false, "summary": "<one sentence>",
  "options": [{"service": "<from the core list>", "why": "<ties to the goal>", "time_needed": "<rough>",
@@ -198,7 +209,7 @@ def run_agent(data):
     ctx = (f"Goal: {goal or '(not given)'}\nDeadline: {deadline or '(not given)'}\n"
            f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\nCustomer message: {msg or '(none)'}")
     if BLOCK.search(msg + " " + goal):                   # deterministic guardrail, never left to the model
-        return {"tool": "out_of_scope", "reason": "Request to book, pay extra, discount or InstaHelp",
+        return {"tool": "out_of_scope", "reason": "Request to book, pay extra, a discount, or pay a pro directly",
                 "result": {"answer": REFUSE}}
     out = gemini(AGENT, ctx, '{"tool":"...","reason":"...","result":{...}}')
     tool = out.get("tool") if out.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
@@ -211,10 +222,13 @@ def run_agent(data):
         keep = []                                        # deterministic post-check: drop no-slot or banned options
         for o in [o for o in (res.get("options") or []) if isinstance(o, dict)][:3]:
             sv = str(o.get("service", "")).lower()
-            if any(n.lower() and n.lower() in sv for n in no_slot) or re.search(r"insta ?help|other app", sv):
+            if any(n.lower() and n.lower() in sv for n in no_slot) or OUTSIDE.search(sv + " " + str(o.get("why", ""))):
                 continue
+            o["instahelp"] = bool(re.search(r"insta ?help", sv))     # tracked: does not count toward the metric
             keep.append(o)
         res["options"] = keep
+        if OUTSIDE.search(str(res.get("if_nothing_fits", ""))):  # never send the customer outside the app
+            res["if_nothing_fits"] = DIY_FALLBACK
     elif not res.get("answer"):
         res = {"answer": "Sorry, I couldn't work that out. Try picking what you need and by when."}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res}

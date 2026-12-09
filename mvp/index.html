@@ -56,7 +56,7 @@ function render(d){
     h+=`<p>${esc(r.summary)}</p>`;
     const tried=state.tried.map(t=>`<div class="card opt no"><b>${esc(t.service)}</b> <span class="small">· no slot</span></div>`).join("");
     const opts=(r.options||[]).map((o,i)=>`<div class="card opt" data-i="${i}">
-      <b>${i+1}. ${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>
+      <b>${i+1}. ${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>${o.instahelp?' <span class="small">· quick help (fallback)</span>':""}
       <div>${esc(o.why)}</div>${o.watch_out?`<div class="warn">Watch out: ${esc(o.watch_out)}</div>`:""}
       <div class="small">Search for this in the app. Is there a slot before your deadline?</div>
       <button data-ok="${i}">Available, I'll book it</button><button class="n" data-no="${i}">Also no slot</button></div>`).join("");
