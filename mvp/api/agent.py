@@ -18,7 +18,11 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(b)
 
     def do_GET(self):
-        self._send(200, {"ok": True, "ai_configured": bool(_core.KEY)})
+        try:
+            m = _core.pick_model() if _core.KEY else None
+        except Exception as e:
+            m = f"error: {type(e).__name__}"
+        self._send(200, {"ok": True, "ai_configured": bool(_core.KEY), "model": m})
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)

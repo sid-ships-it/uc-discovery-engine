@@ -20,7 +20,7 @@ Shared by api/agent.py (Vercel, public by design: mentors must test it) and loca
 import json, os, re, time, threading, urllib.request, urllib.error
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "")          # optional override; otherwise discovered from the key
 MOCK = os.environ.get("MOCK_LLM") == "1"
 MAX_CHARS = 1500
 PER_IP_PER_HOUR = int(os.environ.get("PER_IP_PER_HOUR", "40"))
@@ -55,6 +55,32 @@ def allowed(ip):
     return True, ""
 
 
+_model = {"name": MODEL, "bad": set()}
+
+
+def pick_model(refresh=False):
+    """Ask Google which models this key can use, and pick a fast, stable text model.
+    Avoids hard-coding a model name that Google may retire (this caused a 404 on first deploy)."""
+    if _model["name"] and not refresh:
+        return _model["name"]
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                                 headers={"x-goog-api-key": KEY})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        models = json.load(r).get("models", [])
+    ok = [m["name"].split("/", 1)[1] for m in models
+          if "generateContent" in m.get("supportedGenerationMethods", [])
+          and not re.search(r"image|tts|audio|live|embed|vision|aqa|learnlm|robotics|computer", m["name"], re.I)
+          and m["name"].split("/", 1)[1] not in _model["bad"]]
+    def score(n):
+        v = re.findall(r"(\d+(?:\.\d+)?)", n)
+        ver = float(v[0]) if v else 0
+        return (("flash" in n) * 2 + ("lite" not in n), not re.search(r"preview|exp", n), ver, -len(n))
+    if not ok:
+        raise RuntimeError("No usable Gemini model is available for this API key.")
+    _model["name"] = sorted(ok, key=score, reverse=True)[0]
+    return _model["name"]
+
+
 def gemini(system, user, shape):
     if MOCK:
         return mock(system, user)
@@ -63,8 +89,9 @@ def gemini(system, user, shape):
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    for attempt in range(2):
+    model = pick_model()
+    for attempt in range(3):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
         try:
@@ -74,7 +101,9 @@ def gemini(system, user, shape):
         except (json.JSONDecodeError, KeyError, IndexError):
             body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + shape
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and attempt == 0:
+            if e.code == 404 and attempt < 2:          # model retired or not allowed: pick another and retry
+                _model["bad"].add(model); model = pick_model(refresh=True); continue
+            if e.code in (429, 503) and attempt < 2:
                 time.sleep(2); continue
             raise RuntimeError(f"AI service error ({e.code}). Please try again.")
     raise RuntimeError("The AI reply could not be read. Please try again.")
