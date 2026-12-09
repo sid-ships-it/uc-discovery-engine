@@ -172,6 +172,9 @@ OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outs
                      r"another app|parlou?r)\b", re.I)
 
 
+CLEANING = re.compile(r"clean|wash|tidy|insta ?help", re.I)   # InstaHelp can only stand in for cleaning jobs
+
+
 def build_plan(cands, deadline_hours, busy):
     """Deterministic: check simulated slots for each candidate, pick a time, use fallbacks when a must has no slot."""
     cands = [c for c in cands if isinstance(c, dict) and not OUTSIDE.search(str(c.get("service", "")) + " " + str(c.get("why", "")))]
@@ -193,7 +196,8 @@ def build_plan(cands, deadline_hours, busy):
                          "instahelp": c["service"].startswith("InstaHelp")})
             continue
         backup = None
-        for b in [x for x in cands if str(x.get("fallback_for", "")).lower() == c["service"].lower()]:
+        for b in [x for x in cands if str(x.get("fallback_for", "")).lower() == c["service"].lower()
+                  and (CLEANING.search(c["service"]) or not x["service"].startswith("InstaHelp"))]:
             rb, fb = pick(b)
             if fb:
                 used.add(fb[0])
@@ -201,7 +205,8 @@ def build_plan(cands, deadline_hours, busy):
                           "price": _slots.PRICE.get(b["service"]), "instead_of_price": _slots.PRICE.get(c["service"]),
                           "instead_of": c["service"], "instahelp": b["service"].startswith("InstaHelp")}
                 break
-        if not backup and c.get("priority", "must") == "must" and not any(p.get("instahelp") for p in plan):
+        if (not backup and c.get("priority", "must") == "must" and CLEANING.search(c["service"])
+                and not any(p.get("instahelp") for p in plan)):
             ri, fi = pick({"service": "InstaHelp quick help"})       # deterministic last resort (PM decision S11)
             if fi:
                 used.add(fi[0])

@@ -65,6 +65,9 @@ const inr=x=>"₹"+Number(x||0).toLocaleString("en-IN");
 const ICONS=[[/insta/i,"⚡"],[/bath|wash/i,"🚿"],[/kitchen/i,"🍳"],[/sofa/i,"🛋️"],[/living|hall/i,"🛋️"],[/deep|full home/i,"🏠"],
  [/carpet|rug/i,"🧶"],[/mattress/i,"🛏️"],[/balcony/i,"🪴"],[/hair/i,"💇"],[/facial/i,"🧖"],[/mani|pedi/i,"💅"],[/wax|thread/i,"✨"],
  [/makeup/i,"💄"],[/massage|spa/i,"💆"],[/\bac\b/i,"❄️"],[/plumb/i,"🔧"],[/electric/i,"💡"],[/carpent/i,"🪚"],[/pest/i,"🪳"]];
+const mins=t=>{const m=/(\w+) (\d+):(\d+) (AM|PM)/.exec(t)||[];const d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(m[1]);
+  return d*1440+((+m[2])%12+(m[4]==="PM"?12:0))*60+(+m[3])};
+const byTime=(a,b)=>mins(a)-mins(b);
 const icon=s=>(ICONS.find(([r])=>r.test(s))||[0,"🧰"])[1];
 let history=[], busy=false, plans={}, n=0;
 function add(html,cls){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`);$("#chat").scrollTop=1e9;return $("#chat").lastElementChild}
@@ -81,7 +84,7 @@ function reply(d){
   const r=d.result||{}, tool=`<div class="tool">Tool · ${esc(d.tool)}${d.reason?" — "+esc(d.reason):""}</div>`;
   if(d.tool==="ask"){add(tool+esc(r.question),"bot");history.push({role:"assistant",text:r.question,tool:"ask"});return}
   if(d.tool!=="plan"){add(tool+esc(r.answer),"bot");history.push({role:"assistant",text:r.answer,tool:d.tool});return}
-  const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true}));
+  const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true,times:[p.slot,...(p.other_slots||[])].sort(byTime)}));
   let h=tool+`<div class="head">Here's a plan that fits</div><div class="meta">Now ${esc(r.now)} · done within ${esc(r.deadline_hours)} h · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
   if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
     <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
@@ -95,12 +98,11 @@ function draw(id){
     <div class="row"><span class="name">${esc(p.service)}${p.instead_of?'<span class="tag alt">backup</span>':'<span class="tag">slot free</span>'}</span><span class="price">${p.price?inr(p.price):""}</span></div>
     ${p.instead_of?`<div class="sub">Instead of ${esc(p.instead_of)}${p.instead_of_price?` (${inr(p.instead_of_price)})`:""}, which has no slot in time</div>`:""}
     <div class="why">${esc(p.why)}</div>${p.watch_out?`<div class="warn">⚠️ ${esc(p.watch_out)}</div>`:""}
-    <div class="times">${[p.slot,...(p.other_slots||[])].map(t=>`<button class="t ${t===p.slot?"on":""}" data-time="${id}:${i}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div class="times">${p.times.map(t=>`<button class="t ${t===p.slot?"on":""}" data-time="${id}:${i}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <button class="lnk" data-tog="${id}:${i}">${p.on?"Remove from plan":"Add back"}</button></div></div>`).join("")+total(ps):'<p class="sub">Nothing fits before your deadline.</p>'}
 function total(ps){const on=ps.filter(p=>p.on);return `<div class="sum"><span>${on.length} service${on.length==1?"":"s"}</span><span>${inr(on.reduce((a,p)=>a+(p.price||0),0))}</span></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest("button"); if(!t) return;
-  if(t.dataset.time){const[id,i]=t.dataset.time.split(":");const p=plans[id][i];const all=[p.slot,...(p.other_slots||[])];
-    p.slot=t.dataset.v;p.other_slots=all.filter(x=>x!==p.slot);p.other_slots.sort((a,b)=>all.indexOf(a)-all.indexOf(b));draw(id)}
+  if(t.dataset.time){const[id,i]=t.dataset.time.split(":");plans[id][i].slot=t.dataset.v;draw(id)}
   if(t.dataset.tog){const[id,i]=t.dataset.tog.split(":");plans[id][i].on=!plans[id][i].on;draw(id)}
   if(t.dataset.final){const ps=plans[t.dataset.final].filter(p=>p.on);const tot=ps.reduce((a,p)=>a+(p.price||0),0);
     const box=add(`<div class="head">Your plan for today</div><div class="meta">Simulated slots and prices</div>
