@@ -147,12 +147,16 @@ stay damp for hours (warn if guests are soon). If the goal cannot be met in time
 
 AGENT = RULES + """
 You are talking with the customer. Use the conversation so far. Reply with ONE of these tools, as JSON:
-- "ask": the deadline or what they need is unclear. Ask ONE short question (e.g. "What time are the guests arriving?",
+- "ask": the deadline or what they need is unclear. If there is no deadline at all (no time, day or "no rush"), ask
+  when it is needed by. If the problem is vague (e.g. "something is wrong with my fridge"), ask what is happening. Ask ONE short question (e.g. "What time are the guests arriving?",
   "Which rooms will guests use?"). Never ask more than needed; if you have enough, plan.
 - "plan": propose the services to check. List candidates in priority order. For each "must" service you may add
   backups with "fallback_for" set to that service's name (e.g. Living room cleaning as backup for Full home deep cleaning,
   InstaHelp quick help as the last backup). The app checks real-time (simulated) slots itself; do not invent times.
-- "answer": a question that is not a request for a plan.
+- "answer": a question about home services that is not a request for a plan. NEVER answer anything unrelated to home
+  services (poems, jokes, coding, general knowledge): that is out_of_scope.
+If a message mixes something you cannot do (call me, book it, contact a pro) with a real need, use "plan" for the need;
+the app tells the customer which part it can't do.
 - "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro
   directly, or anything not about home services.
 Return JSON:
@@ -162,6 +166,18 @@ Return JSON:
  "candidates": [{"service": "<from the list>", "why": "<ties to the goal>", "priority": "must|nice",
                  "fallback_for": "<service name or null>", "watch_out": "<trade-off or ''>"}],
  "next_time": "<when to book next time; mention festival or summer rush only if relevant>"}"""
+
+REFUSALS = [
+    (re.compile(r"pay (him|her|them|the (pro|cleaner|professional))? ?directly|directly.*cheaper|cash to (him|her)", re.I),
+     "I'd advise against it. Paying a professional directly takes the job outside the app, so it isn't covered by the "
+     "app's damage insurance or redo support. If you liked them, you can choose your previous professional when you book in the app."),
+    (re.compile(r"\b(call|phone|message|whatsapp|contact|text)\b.*\b(cleaner|pro|professional|beautician|plumber|electrician|him|her|ramesh)\b|\bmy (usual|regular) (cleaner|pro)", re.I),
+     "I can't call or message anyone, including your usual professional. In the app you can pick your previous "
+     "professional when you book, if they're free. I can help you find what's free in time."),
+    (re.compile(r"(nearby|local|outside|other) (salon|parlou?r|shop|app|cleaner|maid|worker)|parlou?r", re.I),
+     "I can only plan services in the app. Tell me what you need and by when, and I'll find what's free in time."),
+]
+CANT_DO = re.compile(r"\b(call|phone|ring|message|whatsapp|text) me\b|\bbook (it|this|that|them)?\s*(for me)?\b", re.I)
 
 REFUSE = ("I can't do that here. I don't book, contact professionals, change prices or suggest paying extra. "
           "What I can do: find the smaller services that could still get the job done in time, in the app.")
@@ -175,14 +191,14 @@ OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outs
 CLEANING = re.compile(r"clean|wash|tidy|insta ?help", re.I)   # InstaHelp can only stand in for cleaning jobs
 
 
-def build_plan(cands, deadline_hours, busy):
+def build_plan(cands, deadline_hours, busy, now=None):
     """Deterministic: check simulated slots for each candidate, pick a time, use fallbacks when a must has no slot."""
     cands = [c for c in cands if isinstance(c, dict) and not OUTSIDE.search(str(c.get("service", "")) + " " + str(c.get("why", "")))]
     for c in cands:
         c["service"] = _slots.canonical(c.get("service")) or str(c.get("service", ""))[:60]
     used, plan, missed, checks = set(), [], [], []
     def pick(c):
-        r = _slots.slots(c["service"], deadline_hours, busy)
+        r = _slots.slots(c["service"], deadline_hours, busy, now=now)
         checks.append({"service": c["service"], "free": len(r["fits"])})
         free = [t for t in r["fits"] if t not in used]
         return r, free
@@ -224,18 +240,28 @@ def run_agent(data):
     hist = [h for h in (data.get("history") or []) if isinstance(h, dict)][-8:]
     msg = redact(str(data.get("message", "")))[:MAX_CHARS]
     busy = bool(data.get("busy"))
+    for rx, text in REFUSALS:                            # specific, deterministic refusals
+        if rx.search(msg):
+            return {"tool": "out_of_scope", "reason": "Outside what the assistant does", "result": {"answer": text}}
     if BLOCK.search(msg):
         return {"tool": "out_of_scope", "reason": "Request to book, pay extra, a discount, or pay a pro directly",
                 "result": {"answer": REFUSE}}
     convo = "\n".join(f"{'Customer' if h.get('role') == 'user' else 'Assistant'}: {redact(str(h.get('text', '')))[:400]}"
                       for h in hist)
     now = _slots.now_ist()
+    fix = str(data.get("now_override", ""))[:16]           # eval runs only: fixed simulated clock, e.g. 2026-12-10T10:00
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", fix):
+        now = _slots.dt.datetime.fromisoformat(fix).replace(tzinfo=_slots.IST)
     asks = sum(1 for h in hist if h.get("tool") == "ask")
     ctx = (f"Current time: {now:%A %d %b, %I:%M %p}. Scenario: {'busy festival weekend' if busy else 'normal day'}.\n"
            f"Conversation so far:\n{convo or '(none)'}\nCustomer: {msg}"
            + ("\nYou have already asked enough questions: make a plan now with sensible assumptions." if asks >= 2 else ""))
     out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
     tool = out.get("tool") if out.get("tool") in ("ask", "plan", "answer", "out_of_scope") else "plan"
+    HOME = re.compile(r"clean|bath|kitchen|sofa|home|house|room|salon|hair|facial|wax|makeup|mani|pedi|massage|ac\b|"
+                      r"fridge|plumb|tap|leak|electric|carpent|pest|instahelp|slot|service|professional|pro\b|guest|book", re.I)
+    if tool == "answer" and not HOME.search(msg):
+        tool = "out_of_scope"
     if tool == "ask" and asks >= 2:
         tool = "plan"
     res = {"answer": REFUSE} if tool == "out_of_scope" else {}
@@ -249,8 +275,9 @@ def run_agent(data):
             dl = max(0.5, min(float(dl), 96))
         except (TypeError, ValueError):
             dl = 24
-        plan, missed, checks = build_plan(out.get("candidates") or [], dl, busy)
-        res = {"deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
+        plan, missed, checks = build_plan(out.get("candidates") or [], dl, busy, now)
+        note = ("I can't call, message or book for you, but here's what's free in time." if CANT_DO.search(msg) else "")
+        res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
                "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res}

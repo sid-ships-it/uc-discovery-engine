@@ -85,7 +85,7 @@ function reply(d){
   if(d.tool==="ask"){add(tool+esc(r.question),"bot");history.push({role:"assistant",text:r.question,tool:"ask"});return}
   if(d.tool!=="plan"){add(tool+esc(r.answer),"bot");history.push({role:"assistant",text:r.answer,tool:d.tool});return}
   const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true,times:[p.slot,...(p.other_slots||[])].sort(byTime)}));
-  let h=tool+`<div class="head">Here's a plan that fits</div><div class="meta">Now ${esc(r.now)} · done within ${esc(r.deadline_hours)} h · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
+  let h=tool+(r.note?`<div class="warn" style="margin-bottom:6px">${esc(r.note)}</div>`:"")+`<div class="head">Here's a plan that fits</div><div class="meta">Now ${esc(r.now)} · done within ${esc(r.deadline_hours)} h · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
   if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
     <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
   if(r.next_time) h+=`<div class="tip">💡 <b>Next time:</b> ${esc(r.next_time)}</div>`;
