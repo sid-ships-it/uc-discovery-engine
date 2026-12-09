@@ -201,6 +201,14 @@ def build_plan(cands, deadline_hours, busy):
                           "price": _slots.PRICE.get(b["service"]), "instead_of_price": _slots.PRICE.get(c["service"]),
                           "instead_of": c["service"], "instahelp": b["service"].startswith("InstaHelp")}
                 break
+        if not backup and c.get("priority", "must") == "must" and not any(p.get("instahelp") for p in plan):
+            ri, fi = pick({"service": "InstaHelp quick help"})       # deterministic last resort (PM decision S11)
+            if fi:
+                used.add(fi[0])
+                backup = {"service": "InstaHelp quick help", "why": f"Quick tidy-up to cover {c['service'].lower()}",
+                          "watch_out": "A quick tidy, not a deep clean.", "slot": fi[0], "other_slots": fi[1:],
+                          "minutes": ri.get("minutes"), "price": _slots.PRICE["InstaHelp quick help"],
+                          "instead_of": c["service"], "instead_of_price": _slots.PRICE.get(c["service"]), "instahelp": True}
         if backup:
             plan.append(backup)
         missed.append({"service": c["service"], "earliest": r.get("earliest_after"), "covered_by": backup and backup["service"]})
