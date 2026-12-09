@@ -97,12 +97,22 @@ def gemini(system, user, shape):
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
     model = pick_model()
-    for attempt in range(3):
+    start, think = time.time(), True
+    for attempt in range(4):
+        left = 50 - (time.time() - start)                 # stay inside Vercel's 60 s limit
+        if left < 6:
+            break
+        cfg = dict(body["generationConfig"])
+        if think:                                         # less "thinking" = faster replies; dropped if not supported
+            cfg["thinkingConfig"] = ({"thinkingLevel": "low"} if model.startswith("gemini-3")
+                                     else {"thinkingBudget": 0} if "flash" in model else {})
+            if not cfg["thinkingConfig"]:
+                cfg.pop("thinkingConfig")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+        req = urllib.request.Request(url, data=json.dumps({**body, "generationConfig": cfg}).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
         try:
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with urllib.request.urlopen(req, timeout=min(22, left)) as r:
                 out = json.load(r)
             val = json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
             if isinstance(val, list):                  # sometimes the model wraps the object in a list
@@ -112,16 +122,15 @@ def gemini(system, user, shape):
             return val
         except (json.JSONDecodeError, KeyError, IndexError):
             body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + shape
-        except (urllib.error.URLError, TimeoutError) as e:
-            if not isinstance(e, urllib.error.HTTPError):
-                if attempt < 2:                         # slow model: switch to another one
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if isinstance(e, urllib.error.HTTPError):
+                if e.code == 400 and think:                # model does not accept the thinking setting
+                    think = False; continue
+                if e.code in (404, 429, 500, 503):         # retired or busy: switch model
                     _model["bad"].add(model); model = pick_model(refresh=True); continue
-                raise RuntimeError(f"Could not reach the AI service ({type(e).__name__}).")
-            if e.code == 404 and attempt < 2:          # model retired or not allowed: pick another and retry
-                _model["bad"].add(model); model = pick_model(refresh=True); continue
-            if e.code in (429, 500, 503) and attempt < 2:    # busy model: switch to another one
-                _model["bad"].add(model); model = pick_model(refresh=True); continue
-            raise RuntimeError(f"AI service error ({e.code}). Please try again.")
+                raise RuntimeError(f"AI service error ({e.code}). Please try again.")
+            _model["bad"].add(model); model = pick_model(refresh=True)   # slow: switch model
+    raise RuntimeError("The AI service is slow right now. Please try again in a minute.")
     raise RuntimeError("The AI reply could not be read. Please try again.")
 
 
