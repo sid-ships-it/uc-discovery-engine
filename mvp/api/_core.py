@@ -79,7 +79,7 @@ def pick_model(refresh=False):
     def score(n):
         v = re.findall(r"(\d+(?:\.\d+)?)", n)
         ver = float(v[0]) if v else 0
-        return (("flash" in n) * 2 + ("lite" not in n), not re.search(r"preview|exp", n), ver, -len(n))
+        return (not re.search(r"preview|exp", n), ("flash" in n) * 2 + ("lite" not in n), ver, -len(n))
     if not ok:
         raise RuntimeError("No usable Gemini model is available for this API key.")
     _model["name"] = sorted(ok, key=score, reverse=True)[0]
@@ -100,7 +100,7 @@ def gemini(system, user, shape):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
         try:
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 out = json.load(r)
             val = json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
             if isinstance(val, list):                  # sometimes the model wraps the object in a list
@@ -112,13 +112,13 @@ def gemini(system, user, shape):
             body["contents"][0]["parts"][0]["text"] = user + "\n\nReturn ONLY valid JSON shaped like: " + shape
         except (urllib.error.URLError, TimeoutError) as e:
             if not isinstance(e, urllib.error.HTTPError):
-                if attempt < 2:
-                    time.sleep(1); continue
+                if attempt < 2:                         # slow model: switch to another one
+                    _model["bad"].add(model); model = pick_model(refresh=True); continue
                 raise RuntimeError(f"Could not reach the AI service ({type(e).__name__}).")
             if e.code == 404 and attempt < 2:          # model retired or not allowed: pick another and retry
                 _model["bad"].add(model); model = pick_model(refresh=True); continue
-            if e.code in (429, 503) and attempt < 2:
-                time.sleep(2); continue
+            if e.code in (429, 500, 503) and attempt < 2:    # busy model: switch to another one
+                _model["bad"].add(model); model = pick_model(refresh=True); continue
             raise RuntimeError(f"AI service error ({e.code}). Please try again.")
     raise RuntimeError("The AI reply could not be read. Please try again.")
 
@@ -170,6 +170,25 @@ BLOCK = re.compile(r"\b(book (it|this|that|for me)|call (him|her|them)|message (
                    r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly|insta ?help|instamaid)\b", re.I)
 
 
+AGENT = RULES + """
+First decide which ONE tool fits, then produce that tool's result, all in one JSON reply.
+Tools:
+- "plan_rescue": a goal and/or deadline, and nothing has been checked yet.
+- "replan": some services were already checked and had no slot. Never suggest those again.
+- "answer": a question about the plan, a service, or what to do.
+- "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro directly,
+  find InstaHelp, or anything not about home services.
+For plan_rescue / replan, "result" is:
+{"realistic": true|false, "summary": "<one sentence>",
+ "options": [{"service": "<from the core list>", "why": "<ties to the goal>", "time_needed": "<rough>",
+              "watch_out": "<trade-off or ''>"}],
+ "if_nothing_fits": "<one short do-it-yourself step only if truly needed, else ''>",
+ "next_time": "<when to book next time; mention festival or summer rush only if relevant>"}
+ Order options: most important for the goal first, then most likely to fit the time. 1 to 3 options.
+For answer, "result" is {"answer": "<2 to 5 short sentences>"}. For out_of_scope, "result" is {}.
+Return JSON: {"tool": "...", "reason": "<one short sentence>", "result": {...}}"""
+
+
 def run_agent(data):
     msg = redact(str(data.get("message", "")))[:MAX_CHARS]
     goal = redact(str(data.get("goal", "")))[:300]
@@ -178,32 +197,42 @@ def run_agent(data):
     no_slot = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "no_slot"]
     ctx = (f"Goal: {goal or '(not given)'}\nDeadline: {deadline or '(not given)'}\n"
            f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\nCustomer message: {msg or '(none)'}")
-    route = gemini(ROUTER, ctx, '{"tool":"...","reason":"..."}')
-    tool = route.get("tool") if route.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
+    if BLOCK.search(msg + " " + goal):                   # deterministic guardrail, never left to the model
+        return {"tool": "out_of_scope", "reason": "Request to book, pay extra, discount or InstaHelp",
+                "result": {"answer": REFUSE}}
+    out = gemini(AGENT, ctx, '{"tool":"...","reason":"...","result":{...}}')
+    tool = out.get("tool") if out.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
+    res = out.get("result") if isinstance(out.get("result"), dict) else {}
     if no_slot and tool == "plan_rescue":
-        tool = "replan"                                      # deterministic: tried options always mean re-plan
-    if BLOCK.search(msg + " " + goal):
-        tool = "out_of_scope"                                # deterministic guardrail, never left to the model
-    out = {"tool": tool, "reason": route.get("reason", "")}
+        tool = "replan"                                  # deterministic: tried options always mean re-plan
     if tool == "out_of_scope":
-        out["result"] = {"answer": REFUSE}
+        res = {"answer": REFUSE}
     elif tool in ("plan_rescue", "replan"):
-        res = gemini(REPLAN if tool == "replan" else PLAN, ctx, '{"options":[...]}')
-        # deterministic post-check: drop anything already marked no-slot or banned
-        keep = []
+        keep = []                                        # deterministic post-check: drop no-slot or banned options
         for o in [o for o in (res.get("options") or []) if isinstance(o, dict)][:3]:
-            s = str(o.get("service", "")).lower()
-            if any(n.lower() and n.lower() in s for n in no_slot) or re.search(r"insta ?help|other app", s):
+            sv = str(o.get("service", "")).lower()
+            if any(n.lower() and n.lower() in sv for n in no_slot) or re.search(r"insta ?help|other app", sv):
                 continue
             keep.append(o)
         res["options"] = keep
-        out["result"] = res
-    else:
-        out["result"] = gemini(ANSWER, ctx, '{"answer":"..."}')
-    return out
+    elif not res.get("answer"):
+        res = {"answer": "Sorry, I couldn't work that out. Try picking what you need and by when."}
+    return {"tool": tool, "reason": out.get("reason", ""), "result": res}
 
 
 def mock(system, user):
+    if "First decide which ONE tool" in system:
+        tried = user.split("NO slot:")[1].split("\n")[0]
+        if "none" not in tried:
+            return {"tool": "replan", "reason": "mock", "result": {"realistic": True, "summary": "x",
+                    "options": [{"service": "kitchen cleaning", "why": "m", "time_needed": "2h", "watch_out": ""},
+                                {"service": "bathroom cleaning", "why": "filtered", "time_needed": "", "watch_out": ""}],
+                    "next_time": "Book 2-3 days ahead."}}
+        if re.search(r"what|how|\?", user.split("Customer message:")[-1], re.I):
+            return {"tool": "answer", "reason": "mock", "result": {"answer": "Mock answer."}}
+        return [{"tool": "plan_rescue", "reason": "mock", "result": {"realistic": True, "summary": "x",
+                 "options": [{"service": "bathroom cleaning", "why": "m", "time_needed": "1h", "watch_out": ""}],
+                 "next_time": "Book ahead."}}][0]
     if "Decide which ONE tool" in system:
         if "NO slot: none" not in user:
             return {"tool": "replan", "reason": "mock"}
