@@ -12,7 +12,7 @@ textarea{width:100%;min-height:64px;font:inherit;padding:10px;border:1px solid #
 .go:disabled{opacity:.5}.opt{border-left:5px solid var(--brand)}.opt.ok{border-left-color:var(--good)}.opt.no{border-left-color:var(--bad);opacity:.7}
 .opt button{font:inherit;font-size:15px;padding:6px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer;border:1px solid var(--good);background:#fff;color:var(--good)}
 .opt button.n{border-color:var(--bad);color:var(--bad)}.tool{font-size:14px;color:var(--muted)}.warn{color:#7a4a00}
-.small{font-size:14px;color:var(--muted)}.err{color:var(--bad)}.tip{background:#f1f4f8;border-radius:8px;padding:10px}
+.small{font-size:14px;color:var(--muted)}.err{color:var(--bad)}.tip{background:#f1f4f8;border-radius:8px;padding:10px}.opt button.sel{background:var(--good);color:#fff}.opt button.n.sel{background:var(--bad);color:#fff}.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0}.final{border-left:5px solid var(--good)}
 </style></head><body><div class="wrap">
 <h1>Get it done</h1>
 <p class="sub">No slot for what you wanted? Tell me the goal and the deadline. I'll find smaller services that could still get it done in time, in the app.</p>
@@ -36,40 +36,57 @@ Don't type phone numbers or addresses; numbers are removed before anything is se
 <script>
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state={goal:"",deadline:"",tried:[],plan:null};
+// kept: services marked available (stay in the plan); noslot: marked no slot; marks: current options' marks
+let st={goal:"",deadline:"",kept:[],noslot:[],plan:null,marks:{},tool:"",reason:""};
 function chips(id,key){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove("on"));b.classList.add("on");state[key]=b.textContent})}
+  document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove("on"));b.classList.add("on");st[key]=b.textContent})}
 chips("goal","goal");chips("deadline","deadline");
 async function ask(){
   const message=$("#msg").value.trim();
-  if(!state.goal&&!message){$("#out").innerHTML='<p class="err">Pick what you need, or type it.</p>';return}
-  $("#go").disabled=true;$("#out").innerHTML='<div class="card small">Working out a plan…</div>';
+  if(!st.goal&&!message){$("#out").innerHTML='<div class="card err">Pick what you need, or type it.</div>';return}
+  $("#go").disabled=true;$("#out").insertAdjacentHTML("afterbegin",'<div class="card small" id="wait">Working out a plan…</div>');
+  const tried=[...st.kept.map(o=>({service:o.service,status:"available"})),...st.noslot.map(s=>({service:s,status:"no_slot"}))];
   try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({goal:state.goal,deadline:state.deadline,message,tried:state.tried})});
-    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); render(d)}
-  catch(e){$("#out").innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+      body:JSON.stringify({goal:st.goal,deadline:st.deadline,message,tried})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error");
+    st.tool=d.tool;st.reason=d.reason;st.plan=d.result||{};st.marks={};render()}
+  catch(e){const w=$("#wait"); if(w) w.outerHTML=`<div class="card err">${esc(e.message)}</div>`}
   $("#go").disabled=false}
-function render(d){
-  const r=d.result||{};let h=`<div class="card"><p class="tool">Tool used: <b>${esc(d.tool)}</b>${d.reason?" · "+esc(d.reason):""}</p>`;
-  if(d.tool==="plan_rescue"||d.tool==="replan"){
-    if(r.realistic===false) h+=`<p class="warn"><b>Honestly, this may not be doable in time.</b></p>`;
+function render(){
+  const r=st.plan||{};let h=`<div class="card"><p class="tool">Tool used: <b>${esc(st.tool)}</b>${st.reason?" · "+esc(st.reason):""}</p>`;
+  if(st.tool==="plan_rescue"||st.tool==="replan"){
+    if(r.realistic===false) h+=`<p class="warn"><b>Honestly, not all of this may be doable in time.</b></p>`;
     h+=`<p>${esc(r.summary)}</p>`;
-    const tried=state.tried.map(t=>`<div class="card opt no"><b>${esc(t.service)}</b> <span class="small">· no slot</span></div>`).join("");
-    const opts=(r.options||[]).map((o,i)=>`<div class="card opt" data-i="${i}">
-      <b>${i+1}. ${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>${o.instahelp?' <span class="small">· quick help (fallback)</span>':""}
+    if(st.kept.length) h+=`<p class="small">In your plan so far:</p>`+st.kept.map(o=>`<div class="card opt ok"><b>${esc(o.service)}</b> <span class="small">· available</span></div>`).join("");
+    if(st.noslot.length) h+=`<p class="small">No slot:</p>`+st.noslot.map(s=>`<div class="card opt no"><b>${esc(s)}</b></div>`).join("");
+    const opts=(r.options||[]).map((o,i)=>{const m=st.marks[i];return `<div class="card opt ${m==="ok"?"ok":m==="no"?"no":""}">
+      <b>${esc(o.service)}</b> <span class="small">· ${esc(o.time_needed)}</span>${o.instahelp?' <span class="small">· quick help (fallback)</span>':""}
       <div>${esc(o.why)}</div>${o.watch_out?`<div class="warn">Watch out: ${esc(o.watch_out)}</div>`:""}
-      <div class="small">Search for this in the app. Is there a slot before your deadline?</div>
-      <button data-ok="${i}">Available, I'll book it</button><button class="n" data-no="${i}">Also no slot</button></div>`).join("");
-    h+=(tried?`<p class="small">Already checked:</p>${tried}`:"")+(opts||'<p>No more realistic options.</p>');
+      <div class="small">Check this in the app, then mark it here.</div>
+      <button class="${m==="ok"?"sel":""}" data-ok="${i}">Available</button><button class="n ${m==="no"?"sel":""}" data-no="${i}">No slot</button></div>`}).join("");
+    h+=opts||'<p>No more realistic options.</p>';
     if(r.if_nothing_fits) h+=`<p><b>If nothing fits:</b> ${esc(r.if_nothing_fits)}</p>`;
     if(r.next_time) h+=`<div class="tip"><b>Next time:</b> ${esc(r.next_time)}</div>`;
-    state.plan=r;
+    const marked=Object.keys(st.marks).length, total=(r.options||[]).length;
+    h+=`<div class="bar"><span class="small">Marked ${marked} of ${total}.</span><br>
+      <button class="go" id="more" ${Object.values(st.marks).includes("no")?"":"disabled"}>Find more for what's left</button>
+      <button class="go" id="done" ${st.kept.length||Object.values(st.marks).includes("ok")?"":"disabled"}>This is my plan</button></div>`;
   }else h+=`<p>${esc(r.answer)}</p>`;
   $("#out").innerHTML=h+"</div>"}
-$("#out").onclick=e=>{const ok=e.target.dataset.ok,no=e.target.dataset.no;
-  if(ok!==undefined){const o=state.plan.options[ok];e.target.closest(".opt").classList.add("ok");
-    e.target.parentElement.insertAdjacentHTML("beforeend",`<p><b>Great, book ${esc(o.service)} in the app.</b> That keeps your plan on track.</p>`);
-    e.target.parentElement.querySelectorAll("button").forEach(b=>b.remove())}
-  if(no!==undefined){state.tried.push({service:state.plan.options[no].service,status:"no_slot"});ask()}};
-$("#go").onclick=()=>{state.tried=[];ask()};
+function commit(){ // move current marks into kept / noslot
+  (st.plan.options||[]).forEach((o,i)=>{if(st.marks[i]==="ok") st.kept.push(o); if(st.marks[i]==="no") st.noslot.push(o.service)});st.marks={}}
+$("#out").onclick=e=>{const t=e.target;
+  if(t.dataset.ok!==undefined){st.marks[t.dataset.ok]=st.marks[t.dataset.ok]==="ok"?undefined:"ok";if(!st.marks[t.dataset.ok])delete st.marks[t.dataset.ok];render()}
+  if(t.dataset.no!==undefined){st.marks[t.dataset.no]=st.marks[t.dataset.no]==="no"?undefined:"no";if(!st.marks[t.dataset.no])delete st.marks[t.dataset.no];render()}
+  if(t.id==="more"){commit();ask()}
+  if(t.id==="done"){commit();final()}
+  if(t.id==="copy"){navigator.clipboard.writeText(st.kept.map((o,i)=>`${i+1}. ${o.service}`).join("\n")).then(()=>t.textContent="Copied")}
+  if(t.id==="restart"){st.kept=[];st.noslot=[];st.plan=null;st.marks={};$("#out").innerHTML=""}};
+function final(){
+  $("#out").innerHTML=`<div class="card final"><h2 style="margin:0 0 6px">Your plan</h2>
+   <p class="small">Book these in the app, in this order:</p>
+   <ol>${st.kept.map(o=>`<li><b>${esc(o.service)}</b> · ${esc(o.time_needed)}${o.watch_out?`<br><span class="warn">${esc(o.watch_out)}</span>`:""}</li>`).join("")}</ol>
+   ${st.plan&&st.plan.next_time?`<div class="tip"><b>Next time:</b> ${esc(st.plan.next_time)}</div>`:""}
+   <button class="go" id="copy">Copy list</button> <button class="go" id="restart">Start over</button></div>`}
+$("#go").onclick=()=>{st.kept=[];st.noslot=[];st.marks={};$("#out").innerHTML="";ask()};
 </script></body></html>

@@ -185,7 +185,8 @@ AGENT = RULES + """
 First decide which ONE tool fits, then produce that tool's result, all in one JSON reply.
 Tools:
 - "plan_rescue": a goal and/or deadline, and nothing has been checked yet.
-- "replan": some services were already checked and had no slot. Never suggest those again.
+- "replan": some services were already checked (no slot, or available and kept). Never suggest either again;
+  plan only for the part of the goal not yet covered by the kept services.
 - "answer": a question about the plan, a service, or what to do.
 - "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro directly,
   or anything not about home services.
@@ -206,15 +207,18 @@ def run_agent(data):
     deadline = str(data.get("deadline", ""))[:60]
     tried = [t for t in (data.get("tried") or []) if isinstance(t, dict)][:10]
     no_slot = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "no_slot"]
+    kept = [str(t.get("service", ""))[:60] for t in tried if t.get("status") == "available"]
     ctx = (f"Goal: {goal or '(not given)'}\nDeadline: {deadline or '(not given)'}\n"
-           f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\nCustomer message: {msg or '(none)'}")
+           f"Already checked, NO slot: {', '.join(no_slot) or 'none'}\n"
+           f"Already confirmed AVAILABLE (customer is keeping these; do not suggest again, plan only for what is "
+           f"still missing): {', '.join(kept) or 'none'}\nCustomer message: {msg or '(none)'}")
     if BLOCK.search(msg + " " + goal):                   # deterministic guardrail, never left to the model
         return {"tool": "out_of_scope", "reason": "Request to book, pay extra, a discount, or pay a pro directly",
                 "result": {"answer": REFUSE}}
     out = gemini(AGENT, ctx, '{"tool":"...","reason":"...","result":{...}}')
     tool = out.get("tool") if out.get("tool") in ("plan_rescue", "replan", "answer", "out_of_scope") else "plan_rescue"
     res = out.get("result") if isinstance(out.get("result"), dict) else {}
-    if no_slot and tool == "plan_rescue":
+    if (no_slot or kept) and tool == "plan_rescue":
         tool = "replan"                                  # deterministic: tried options always mean re-plan
     if tool == "out_of_scope":
         res = {"answer": REFUSE}
@@ -222,7 +226,7 @@ def run_agent(data):
         keep = []                                        # deterministic post-check: drop no-slot or banned options
         for o in [o for o in (res.get("options") or []) if isinstance(o, dict)][:3]:
             sv = str(o.get("service", "")).lower()
-            if any(n.lower() and n.lower() in sv for n in no_slot) or OUTSIDE.search(sv + " " + str(o.get("why", ""))):
+            if any(n.lower() and n.lower() in sv for n in no_slot + kept) or OUTSIDE.search(sv + " " + str(o.get("why", ""))):
                 continue
             o["instahelp"] = bool(re.search(r"insta ?help", sv))     # tracked: does not count toward the metric
             keep.append(o)
