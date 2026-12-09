@@ -42,6 +42,14 @@ SERVICES = {
 }
 
 
+# Indicative prices in INR, SIMULATED placeholders for the prototype (labelled in the app). Not UC's prices.
+PRICE = {"Bathroom cleaning": 499, "Kitchen cleaning": 799, "Sofa cleaning": 599, "Living room cleaning": 699,
+         "Full home deep cleaning": 3499, "Carpet cleaning": 449, "Mattress cleaning": 449, "Balcony cleaning": 399,
+         "Haircut": 349, "Facial": 999, "Manicure and pedicure": 899, "Waxing": 499, "Threading": 99, "Makeup": 1999,
+         "Massage": 1299, "AC service": 599, "Plumber": 199, "Electrician": 199, "Carpenter": 199,
+         "Pest control": 999, "InstaHelp quick help": 199}
+
+
 def canonical(name):
     n = str(name or "")
     for k in SERVICES:                                  # exact service name first

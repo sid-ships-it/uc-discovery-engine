@@ -189,6 +189,7 @@ def build_plan(cands, deadline_hours, busy):
         if free:
             used.add(free[0])
             plan.append({**c, "slot": free[0], "other_slots": free[1:], "minutes": r.get("minutes"),
+                         "price": _slots.PRICE.get(c["service"]),
                          "instahelp": c["service"].startswith("InstaHelp")})
             continue
         backup = None
@@ -197,6 +198,7 @@ def build_plan(cands, deadline_hours, busy):
             if fb:
                 used.add(fb[0])
                 backup = {**b, "slot": fb[0], "other_slots": fb[1:], "minutes": rb.get("minutes"),
+                          "price": _slots.PRICE.get(b["service"]), "instead_of_price": _slots.PRICE.get(c["service"]),
                           "instead_of": c["service"], "instahelp": b["service"].startswith("InstaHelp")}
                 break
         if backup:

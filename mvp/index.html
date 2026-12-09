@@ -7,7 +7,7 @@
 .sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px;font-size:15px}
 .sim button{font:inherit;font-size:15px;border:1px solid #bbb;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}.sim button.on{background:#7a4a00;color:#fff;border-color:#7a4a00}
 .msg{margin:10px 0;padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap}.me{background:var(--brand);color:#fff;margin-left:auto}
-.bot{background:#fff;border:1px solid var(--line)}.tool{font-size:13px;color:var(--muted);margin-bottom:4px}
+.bot{background:#fff;border:1px solid var(--line)}.intro{background:none;border:0;padding:0;max-width:100%;color:var(--ink)}.price{font-weight:600}.total{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600}.checkout{width:100%;font:inherit;font-weight:600;padding:12px;border-radius:10px;border:0;background:#111;color:#fff;margin-top:10px;cursor:pointer}.tool{font-size:13px;color:var(--muted);margin-bottom:4px}
 .item{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
 .item.off{opacity:.45;border-left-color:#aaa}.miss{border-left-color:var(--bad)}.warn{color:#7a4a00}.small{font-size:14px;color:var(--muted)}
 select,button.x{font:inherit;font-size:15px;padding:4px 8px;border-radius:8px;border:1px solid #bbb;background:#fff;margin:6px 6px 0 0;cursor:pointer}
@@ -19,9 +19,9 @@ textarea{flex:1;min-height:48px;max-height:140px;font:inherit;padding:10px;borde
 </style></head><body><div class="wrap">
 <h1>Get it done</h1>
 <p class="sub">No slot for what you wanted? Tell me what you need and by when. I'll check what's free and build a plan, in the app.</p>
-<div class="sim"><b>Prototype:</b> slots are <b>simulated</b>. In the UC app this would read live availability.
+<div class="sim"><b>Prototype:</b> slots and prices are <b>simulated</b>. In the UC app these would be live.
  <span>Day:</span><button id="normal" class="on">Normal day</button><button id="busy">Busy festival weekend</button></div>
-<div id="chat"><div class="msg bot">Hi! Take a quick look around your home and jot down what you want done today, and by when.
+<div id="chat"><div class="msg intro">Hi! Take a quick look around your home and jot down what you want done today, and by when.
 For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, the kitchen is messy, and I want a haircut.”
 <br><button class="x" id="template">Help me write it</button></div></div>
 <p class="small">I can't book, contact anyone or change prices. Don't type phone numbers or addresses; they're removed before anything is sent to the AI.
@@ -59,19 +59,29 @@ function reply(d){
 function draw(id){
   $("#"+id).innerHTML=plans[id].length?plans[id].map((p,i)=>`<div class="item ${p.on?"":"off"}">
     <b>${esc(p.service)}</b> · <b>${esc(p.slot)}</b>${p.minutes?` <span class="small">(${p.minutes} min)</span>`:""}${p.instahelp?' <span class="small">· quick help, fallback</span>':""}
-    ${p.instead_of?`<div class="small">Instead of ${esc(p.instead_of)}, which has no slot in time</div>`:""}
+    ${p.price?` <span class="price" style="float:right">₹${p.price.toLocaleString("en-IN")}</span>`:""}
+    ${p.instead_of?`<div class="small">Instead of ${esc(p.instead_of)}, which has no slot in time${p.instead_of_price?` (₹${p.instead_of_price.toLocaleString("en-IN")})`:""}</div>`:""}
     <div>${esc(p.why)}</div>${p.watch_out?`<div class="warn">Watch out: ${esc(p.watch_out)}</div>`:""}
     ${p.other_slots&&p.other_slots.length?`<select data-time="${id}:${i}"><option>${esc(p.slot)}</option>${p.other_slots.map(t=>`<option>${esc(t)}</option>`).join("")}</select>`:""}
-    <button class="x" data-tog="${id}:${i}">${p.on?"Remove":"Add back"}</button></div>`).join(""):'<p>Nothing fits before your deadline.</p>'}
+    <button class="x" data-tog="${id}:${i}">${p.on?"Remove":"Add back"}</button></div>`).join("")+total(plans[id]):'<p>Nothing fits before your deadline.</p>'}
+const inr=x=>"₹"+x.toLocaleString("en-IN");
+function total(ps){const on=ps.filter(p=>p.on);const t=on.reduce((a,p)=>a+(p.price||0),0);
+  return `<div class="total"><span>${on.length} service${on.length==1?"":"s"} selected</span><span>${inr(t)}</span></div>`}
 document.addEventListener("change",e=>{const k=e.target.dataset.time;if(!k)return;const[id,i]=k.split(":");const p=plans[id][i];
   p.other_slots=[p.slot,...p.other_slots].filter(t=>t!==e.target.value);p.slot=e.target.value;draw(id)});
 document.addEventListener("click",e=>{const t=e.target;
   if(t.dataset.tog){const[id,i]=t.dataset.tog.split(":");plans[id][i].on=!plans[id][i].on;draw(id)}
-  if(t.dataset.final){const ps=plans[t.dataset.final].filter(p=>p.on);
-    add(`<b>Your plan</b> <span class="small">(simulated slots)</span><ol>${ps.map(p=>`<li><b>${esc(p.service)}</b> at ${esc(p.slot)}</li>`).join("")}</ol>
-      <span class="small">In the UC app you'd book these slots. Here, nothing is booked.</span><br><button class="go" id="copy">Copy</button>`,"bot");
-    const txt=ps.map((p,i)=>`${i+1}. ${p.service} at ${p.slot}`).join("\n");
-    $("#chat").lastElementChild.querySelector("#copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied")}});
+  if(t.dataset.final){const ps=plans[t.dataset.final].filter(p=>p.on);const tot=ps.reduce((a,p)=>a+(p.price||0),0);
+    add(`<b>Your plan for today</b>
+      ${ps.map(p=>`<div class="item"><b>${esc(p.service)}</b> <span class="price" style="float:right">${p.price?inr(p.price):""}</span>
+        <div class="small">${esc(p.slot)}${p.minutes?` · ${p.minutes} min`:""}</div></div>`).join("")}
+      <div class="total"><span>Total</span><span>${inr(tot)}</span></div>
+      <button class="checkout" id="book">Book all ${ps.length} in the app</button>
+      <button class="x" id="copy">Copy plan</button>`,"bot");
+    const box=$("#chat").lastElementChild, txt=ps.map((p,i)=>`${i+1}. ${p.service}, ${p.slot}, ${p.price?inr(p.price):""}`).join("\n")+`\nTotal ${inr(tot)}`;
+    box.querySelector("#copy").onclick=b=>navigator.clipboard.writeText(txt).then(()=>b.target.textContent="Copied");
+    box.querySelector("#book").onclick=b=>{b.target.disabled=true;b.target.textContent="Prototype: checkout would open here";
+      box.insertAdjacentHTML("beforeend",'<div class="small" style="margin-top:6px">In the UC app this opens checkout with these slots held for you. This prototype does not book anything.</div>')}}});
 $("#send").onclick=()=>send($("#msg").value.trim());
 $("#template").onclick=()=>{$("#msg").value="Today I need:\n- \n- \nBy (time): \nWhat's happening (guests, event, just routine): ";$("#msg").focus()};
 $("#msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value.trim())}});
