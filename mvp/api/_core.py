@@ -91,6 +91,7 @@ def pick_model(refresh=False):
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "")          # optional override; otherwise discovered
 _groq = {"name": GROQ_MODEL, "bad": set()}
+GROQ_SPARE = os.environ.get("GROQ_SPARE_MODEL", "llama-3.1-8b-instant")
 GROQ_PREF = [r"llama.*3\.\d.*70b", r"gpt-oss-120b", r"llama-4.*maverick", r"llama-4.*scout", r"qwen.*32b",
              r"gpt-oss-20b", r"kimi", r"llama.*8b"]
 
@@ -114,16 +115,16 @@ def groq_model(refresh=False):
 _last = {"provider": "", "groq_error": ""}
 
 
-def groq_call(system, user, shape):
+def groq_call(system, user, shape, model=None):
     """Groq (OpenAI-compatible). Fast; tried first when a key is set. Key stays on the server."""
-    body = {"model": groq_model(), "temperature": 0.2, "response_format": {"type": "json_object"},
+    body = {"model": model or groq_model(), "temperature": 0.2, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system + "\nReply with one JSON object only."},
                          {"role": "user", "content": user}]}
     req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(body).encode(),
                                  method="POST", headers={"Content-Type": "application/json",
                                                          "Authorization": "Bearer " + GROQ_KEY,
                                                          "User-Agent": "get-it-done-prototype"})
-    with urllib.request.urlopen(req, timeout=12) as r:
+    with urllib.request.urlopen(req, timeout=8 if model else 10) as r:
         out = json.load(r)
     val = json.loads(out["choices"][0]["message"]["content"])
     if isinstance(val, list):
@@ -133,8 +134,19 @@ def groq_call(system, user, shape):
     return val
 
 
+def _groq_err(e):
+    """Short, key-free description of a Groq failure for the health check."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            return f"HTTP {e.code} " + json.loads(e.read()).get("error", {}).get("message", "")[:120]
+        except Exception:
+            return f"HTTP {e.code}"
+    return type(e).__name__
+
+
 def gemini(system, user, shape):
-    """Try Groq first (fast), then Gemini. If both fail the caller builds a rules-based plan."""
+    """AI router: Groq main model -> Groq spare model (higher rate limits) -> Gemini. Each step has a short timeout.
+    If all fail, the caller builds a rules-based plan, so the customer always gets a reply."""
     if MOCK:
         return mock(system, user)
     if GROQ_KEY:
@@ -144,17 +156,16 @@ def gemini(system, user, shape):
             except urllib.error.HTTPError as e:
                 if e.code != 404:
                     raise
-                _groq["bad"].add(_groq["name"]); groq_model(refresh=True)   # retired model: pick another, retry once
+                _groq["bad"].add(_groq["name"]); groq_model(refresh=True)   # retired model: pick another, retry
                 v = groq_call(system, user, shape)
-            _last["provider"] = "groq:" + _groq["name"]; _last["groq_error"] = ""; return v
-        except urllib.error.HTTPError as e:                # keep only the status and Groq's short error text
-            try:
-                msg = json.loads(e.read()).get("error", {}).get("message", "")[:160]
-            except Exception:
-                msg = ""
-            _last["groq_error"] = f"HTTP {e.code} {msg}"
+            _last.update(provider="groq:" + _groq["name"], groq_error=""); return v
         except Exception as e:
-            _last["groq_error"] = type(e).__name__
+            _last["groq_error"] = _groq_err(e)
+        try:
+            v = groq_call(system, user, shape, model=GROQ_SPARE)
+            _last["provider"] = "groq:" + GROQ_SPARE; return v
+        except Exception as e:
+            _last["groq_error"] += " | spare: " + _groq_err(e)
     if not KEY:
         raise RuntimeError("The AI service is slow right now. Please try again in a minute.")
     v = gemini_call(system, user, shape); _last["provider"] = "gemini:" + str(_model.get("name")); return v
@@ -167,7 +178,7 @@ def gemini_call(system, user, shape):
     model = pick_model()
     start, think = time.time(), True
     for attempt in range(4):
-        left = 18 - (time.time() - start)                 # give up early; a code-only plan takes over
+        left = 10 - (time.time() - start)                 # give up early; a code-only plan takes over
         if left < 6:
             break
         cfg = dict(body["generationConfig"])
