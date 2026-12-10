@@ -1,4 +1,4 @@
-# Weekly discovery-engine run: collect the newest Play reviews, rerun every stage, publish the page.
+# Weekly discovery-engine run: collect new UC reviews, competitor reviews and Reddit posts, rerun every stage, publish.
 # Public repo, public data only. Runs every Monday 09:00 IST, or on demand (Actions -> Run workflow).
 name: weekly-discovery-run
 on:

@@ -112,7 +112,7 @@
   },
   {
    "where": "Society / WhatsApp / building group",
-   "need_talk": 78,
+   "need_talk": 84,
    "competitor_reviews_mentioning_uc": 2,
    "uc_customers": 28
   },
@@ -124,13 +124,13 @@
   },
   {
    "where": "Another app",
-   "need_talk": 365,
-   "competitor_reviews_mentioning_uc": 14,
+   "need_talk": 376,
+   "competitor_reviews_mentioning_uc": 15,
    "uc_customers": 153
   },
   {
    "where": "Brand's own service centre",
-   "need_talk": 35,
+   "need_talk": 36,
    "competitor_reviews_mentioning_uc": 0,
    "uc_customers": 28
   },

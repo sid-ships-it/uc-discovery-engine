@@ -69,11 +69,11 @@ for f in ("play_store.jsonl", "play_store_expansion.jsonl", "play_store_weekly.j
         rows.append(rec(r, "play_store", "uc_customer", sample_frame=r.get("sample_frame", "")))
 
 # Competitor Play Store
-for r in load("competitor_play.jsonl"):
+for r in load("competitor_play.jsonl") + load("competitor_play_weekly.jsonl"):
     rows.append(rec(r, "competitor_play", "switcher_signal" if r.get("mentions_uc") else "need_talk"))
 
 # Reddit posts and comments
-for f in ("reddit_posts.jsonl", "reddit_comments.jsonl"):
+for f in ("reddit_posts.jsonl", "reddit_comments.jsonl", "reddit_posts_weekly.jsonl", "reddit_comments_weekly.jsonl"):
     for r in load(f):
         if r.get("kind") == "empty_thread":
             continue

@@ -1,7 +1,7 @@
 {
  "loaded_by_source": {
   "play_store": 17283,
-  "competitor_play": 20850,
+  "competitor_play": 23022,
   "reddit": 1136,
   "trustpilot": 216,
   "unknown_pending": 2,
@@ -13,13 +13,13 @@
   "reddit: research-recruitment thread": 4,
   "manual: superseded by full Trustpilot set": 14,
   "manual: platform AI summary (not customer voice)": 6,
-  "empty text": 265,
+  "empty text": 275,
   "duplicate text (play_store)": 2,
   "duplicate text (reddit)": 15,
   "duplicate text (investor_doc)": 12
  },
  "moved_out_of_scope": {
-  "InstaHelp (excluded from the metric)": 989,
+  "InstaHelp (excluded from the metric)": 993,
   "Reddit not about home services": 379
  },
  "negativity_bias": {
@@ -48,20 +48,20 @@
  },
  "corpus_by_voice": {
   "uc_customer": 16517,
-  "out_of_scope_instahelp": 989,
-  "need_talk": 21221,
-  "switcher_signal": 114,
+  "out_of_scope_instahelp": 993,
+  "need_talk": 23374,
+  "switcher_signal": 119,
   "out_of_scope_off_topic": 379,
   "company": 520
  },
  "corpus_by_source": {
   "play_store": 17133,
-  "competitor_play": 20733,
+  "competitor_play": 22895,
   "reddit": 1121,
   "trustpilot": 216,
   "unknown_pending": 2,
   "linkedin": 15,
   "investor_doc": 520
  },
- "total": 39740
+ "total": 41902
 }
