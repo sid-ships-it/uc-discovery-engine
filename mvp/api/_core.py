@@ -449,6 +449,11 @@ def run_agent(data):
             keep = {m.get("service") for m in mains}
             cands = mains + [x for x in cands if x.get("fallback_for") in keep]
         if not trim:                                      # every service the customer named gets checked
+            named = {k for k in (_slots.canonical(p) for p in re.split(r",|\band\b|\.|;|\+|&", msg))
+                     if k and not k.startswith("InstaHelp")}
+            for x in cands:                               # a named service is never just a hidden backup
+                if isinstance(x, dict) and (_slots.canonical(x.get("service")) or x.get("service")) in named:
+                    x["fallback_for"] = None; x["priority"] = "must"
             have = {_slots.canonical(x.get("service")) or x.get("service") for x in cands if isinstance(x, dict)}
             for part in re.split(r",|\band\b|\.|;|\+|&", msg):
                 k = _slots.canonical(part)
