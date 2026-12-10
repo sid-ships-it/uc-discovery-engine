@@ -89,13 +89,34 @@ def pick_model(refresh=False):
 
 
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "")          # optional override; otherwise discovered
+_groq = {"name": GROQ_MODEL, "bad": set()}
+GROQ_PREF = [r"llama.*3\.\d.*70b", r"gpt-oss-120b", r"llama-4.*maverick", r"llama-4.*scout", r"qwen.*32b",
+             r"gpt-oss-20b", r"kimi", r"llama.*8b"]
+
+
+def groq_model(refresh=False):
+    """Ask Groq which models this key can use and pick a strong chat model (names change; one was retired)."""
+    if _groq["name"] and not refresh:
+        return _groq["name"]
+    req = urllib.request.Request("https://api.groq.com/openai/v1/models",
+                                 headers={"Authorization": "Bearer " + GROQ_KEY, "User-Agent": "get-it-done-prototype"})
+    with urllib.request.urlopen(req, timeout=6) as r:
+        ids = [m["id"] for m in json.load(r).get("data", []) if m.get("active", True)]
+    ids = [i for i in ids if i not in _groq["bad"] and not re.search(r"whisper|tts|guard|vision|prompt|compound|embed", i, re.I)]
+    for p in GROQ_PREF:
+        hit = sorted([i for i in ids if re.search(p, i, re.I)], key=len)
+        if hit:
+            _groq["name"] = hit[0]; return hit[0]
+    if not ids:
+        raise RuntimeError("No Groq chat model available")
+    _groq["name"] = ids[0]; return ids[0]
 _last = {"provider": "", "groq_error": ""}
 
 
 def groq_call(system, user, shape):
     """Groq (OpenAI-compatible). Fast; tried first when a key is set. Key stays on the server."""
-    body = {"model": GROQ_MODEL, "temperature": 0.2, "response_format": {"type": "json_object"},
+    body = {"model": groq_model(), "temperature": 0.2, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system + "\nReply with one JSON object only."},
                          {"role": "user", "content": user}]}
     req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(body).encode(),
@@ -118,7 +139,14 @@ def gemini(system, user, shape):
         return mock(system, user)
     if GROQ_KEY:
         try:
-            v = groq_call(system, user, shape); _last["provider"] = "groq:" + GROQ_MODEL; return v
+            try:
+                v = groq_call(system, user, shape)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                _groq["bad"].add(_groq["name"]); groq_model(refresh=True)   # retired model: pick another, retry once
+                v = groq_call(system, user, shape)
+            _last["provider"] = "groq:" + _groq["name"]; _last["groq_error"] = ""; return v
         except urllib.error.HTTPError as e:                # keep only the status and Groq's short error text
             try:
                 msg = json.loads(e.read()).get("error", {}).get("message", "")[:160]
