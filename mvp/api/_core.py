@@ -472,6 +472,8 @@ def run_agent(data):
                  "or could some of it wait until later today or tomorrow?")
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
         by = now + _slots.dt.timedelta(hours=dl)
+        by = (by + _slots.dt.timedelta(minutes=7)).replace(second=0, microsecond=0)
+        by = by.replace(minute=by.minute - by.minute % 15)    # show 5:00 PM, not 4:59 PM
         day = "today" if by.date() == now.date() else "tomorrow" if (by.date() - now.date()).days == 1 else f"{by:%a}"
         res = {"note": note, "deadline_hours": round(dl, 1), "deadline": f"{by:%-I:%M %p} {day}", "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
