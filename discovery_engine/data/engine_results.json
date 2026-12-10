@@ -27,7 +27,7 @@
  "results": {
   "went_wrong": {
    "no": {
-    "raw_pct": 62.4,
+    "raw_pct": 62.5,
     "weighted_pct": 92.0
    },
    "unclear": {
@@ -53,8 +53,8 @@
     "weighted_pct": 4.7
    },
    "praise (pro or platform)": {
-    "raw_pct": 54.9,
-    "weighted_pct": 86.9
+    "raw_pct": 55.0,
+    "weighted_pct": 87.0
    },
    "reliability (no-show/late/cancel)": {
     "raw_pct": 12.3,
@@ -81,19 +81,19 @@
     "weighted_pct_when_nothing_went_wrong": 0.0
    },
    "praise_specific_pro": {
-    "uc_items": 39,
+    "uc_items": 40,
     "weighted_pct_all": 0.43,
-    "weighted_pct_when_nothing_went_wrong": 0.45
+    "weighted_pct_when_nothing_went_wrong": 0.46
    },
    "expect_warranty_redo": {
-    "uc_items": 361,
+    "uc_items": 365,
     "weighted_pct_all": 0.33,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 664,
-    "weighted_pct_all": 1.02,
-    "weighted_pct_when_nothing_went_wrong": 0.49
+    "uc_items": 668,
+    "weighted_pct_all": 1.03,
+    "weighted_pct_when_nothing_went_wrong": 0.5
    },
    "trigger_season_festival": {
     "uc_items": 35,
@@ -106,9 +106,9 @@
     "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "trigger_moving": {
-    "uc_items": 30,
+    "uc_items": 31,
     "weighted_pct_all": 0.04,
-    "weighted_pct_when_nothing_went_wrong": 0.03
+    "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "turned_local": {
     "uc_items": 66,
@@ -169,6 +169,12 @@
     "deep/bathroom cleaning": 1.9,
     "salon": 1.1,
     "n": 1562
+   },
+   "2026-12": {
+    "AC": 1.1,
+    "deep/bathroom cleaning": 0.8,
+    "salon": 0.8,
+    "n": 373
    }
   }
  }
