@@ -5,6 +5,7 @@
   "reddit": 1136,
   "trustpilot": 216,
   "unknown_pending": 2,
+  "linkedin": 15,
   "investor_doc": 532
  },
  "dropped": {
@@ -18,7 +19,7 @@
   "duplicate text (investor_doc)": 12
  },
  "moved_out_of_scope": {
-  "InstaHelp (excluded from the metric)": 988,
+  "InstaHelp (excluded from the metric)": 989,
   "Reddit not about home services": 379
  },
  "negativity_bias": {
@@ -46,8 +47,8 @@
   "meaning": "weight<1 means that star is over-represented in our sample, so each review counts for less"
  },
  "corpus_by_voice": {
-  "uc_customer": 16503,
-  "out_of_scope_instahelp": 988,
+  "uc_customer": 16517,
+  "out_of_scope_instahelp": 989,
   "need_talk": 21221,
   "switcher_signal": 114,
   "out_of_scope_off_topic": 379,
@@ -59,7 +60,8 @@
   "reddit": 1121,
   "trustpilot": 216,
   "unknown_pending": 2,
+  "linkedin": 15,
   "investor_doc": 520
  },
- "total": 39725
+ "total": 39740
 }

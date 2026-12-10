@@ -74,7 +74,7 @@
   ]
  },
  "I3 no-show / pro busy with another booking": {
-  "uc_items_raw": 214,
+  "uc_items_raw": 216,
   "uc_play_raw_share_pct": 1.49,
   "uc_play_weighted_share_pct": 0.2,
   "play_matches_by_star": {
@@ -111,7 +111,7 @@
   ]
  },
  "I4 different pro each time / want the same pro": {
-  "uc_items_raw": 70,
+  "uc_items_raw": 71,
   "uc_play_raw_share_pct": 0.48,
   "uc_play_weighted_share_pct": 0.1,
   "play_matches_by_star": {
@@ -148,7 +148,7 @@
   ]
  },
  "I5 repair made worse / unit damaged": {
-  "uc_items_raw": 218,
+  "uc_items_raw": 220,
   "uc_play_raw_share_pct": 1.14,
   "uc_play_weighted_share_pct": 0.15,
   "play_matches_by_star": {
