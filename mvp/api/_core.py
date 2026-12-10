@@ -88,18 +88,52 @@ def pick_model(refresh=False):
     return _model["name"]
 
 
+GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+_last = {"provider": ""}
+
+
+def groq_call(system, user, shape):
+    """Groq (OpenAI-compatible). Fast; tried first when a key is set. Key stays on the server."""
+    body = {"model": GROQ_MODEL, "temperature": 0.2, "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system + "\nReply with one JSON object only."},
+                         {"role": "user", "content": user}]}
+    req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=json.dumps(body).encode(),
+                                 method="POST", headers={"Content-Type": "application/json",
+                                                         "Authorization": "Bearer " + GROQ_KEY,
+                                                         "User-Agent": "get-it-done-prototype"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        out = json.load(r)
+    val = json.loads(out["choices"][0]["message"]["content"])
+    if isinstance(val, list):
+        val = next((v for v in val if isinstance(v, dict)), {})
+    if not isinstance(val, dict):
+        raise RuntimeError("Groq reply was not a JSON object")
+    return val
+
+
 def gemini(system, user, shape):
+    """Try Groq first (fast), then Gemini. If both fail the caller builds a rules-based plan."""
     if MOCK:
         return mock(system, user)
+    if GROQ_KEY:
+        try:
+            v = groq_call(system, user, shape); _last["provider"] = "groq:" + GROQ_MODEL; return v
+        except Exception:
+            pass                                          # fall through to Gemini
     if not KEY:
-        raise RuntimeError("AI is not configured on this server (missing GEMINI_API_KEY).")
+        raise RuntimeError("The AI service is slow right now. Please try again in a minute.")
+    v = gemini_call(system, user, shape); _last["provider"] = "gemini:" + str(_model.get("name")); return v
+
+
+def gemini_call(system, user, shape):
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
     model = pick_model()
     start, think = time.time(), True
     for attempt in range(4):
-        left = 25 - (time.time() - start)                 # give up early; a code-only plan takes over
+        left = 18 - (time.time() - start)                 # give up early; a code-only plan takes over
         if left < 6:
             break
         cfg = dict(body["generationConfig"])
@@ -353,7 +387,7 @@ def run_agent(data):
         res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
                "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
-    return {"tool": tool, "reason": out.get("reason", ""), "result": res}
+    return {"tool": tool, "reason": out.get("reason", ""), "result": res, "ai": _last["provider"]}
 
 
 def mock(system, user):
