@@ -346,6 +346,13 @@ def build_plan(cands, deadline_hours, busy, now=None, msg=""):
         missed = [m for m in missed if not ROOMS.search(m["service"]) and m["service"] != "Full home deep cleaning"]
         for p in dropped:
             checks.append({"service": p["service"], "free": 0, "note": "covered by the deep clean"})
+    # If the deep clean doesn't fit but room cleans do, the rooms ARE the backup: no InstaHelp on top (nudging, F19).
+    room_fit = [p["service"] for p in plan if re.search(r"^(Bathroom|Kitchen|Living room|Bedroom|Balcony) cleaning$", p["service"])]
+    if room_fit:
+        plan = [p for p in plan if not (p["service"].startswith("InstaHelp") and p.get("instead_of") == "Full home deep cleaning")]
+        for m in missed:
+            if m["service"] == "Full home deep cleaning":
+                m["covered_by"] = " + ".join(s.replace(" cleaning", "") for s in room_fit) + " cleaning"
     # At most one InstaHelp per plan: it is a last resort, not a bundle.
     seen_ih, keep = False, []
     for p in plan:
