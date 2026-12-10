@@ -506,11 +506,16 @@ def run_agent(data):
                 if isinstance(x, dict) and (_slots.canonical(x.get("service")) or x.get("service")) in named:
                     x["fallback_for"] = None; x["priority"] = "must"
             have = {_slots.canonical(x.get("service")) or x.get("service") for x in cands if isinstance(x, dict)}
-            for part in re.split(r",|\band\b|\.|;|\+|&", msg):
+            for part in re.split(r",|\band\b|\.|;|\+|&", said):
                 k = _slots.canonical(part)
                 if k and k not in have and not k.startswith("InstaHelp"):
                     cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
                     have.add(k)
+            if "Full home deep cleaning" in have:            # a deep clean always has room-clean backups to try
+                for sub in SPLIT["Full home deep cleaning"]:
+                    if sub not in have:
+                        cands.append({"service": sub, "why": "A smaller job that fits sooner", "priority": "must",
+                                      "fallback_for": "Full home deep cleaning"}); have.add(sub)
         code_dl = parse_deadline(said, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
@@ -524,6 +529,26 @@ def run_agent(data):
         wants_book = re.search(r"\bbook\b", msg, re.I)
         note = ("I can't call or message you, but here's what's free in time." if wants_call else
                 "I can't book for you, but here's what's free in time. You book it in the app." if wants_book else "")
+        if not plan:                                      # rule (S35): never end with "no slots" for everything
+            opts = [x["service"] for x in cands if isinstance(x, dict) and x.get("service") != full] or [full]
+            if full and CLEANING.search(full):
+                opts += ["InstaHelp quick help"]
+            best = None
+            for s in dict.fromkeys(o for o in opts if o):
+                rr = _slots.slots(s, dl + 96, busy, now=now, limit=1)
+                if rr.get("known") and rr["fits"]:
+                    t0 = rr["fits"][0]
+                    key = (_slots.SERVICES[s][1] if s in _slots.SERVICES else 999)
+                    cand = {"service": s, "slot": t0, "other_slots": [], "minutes": rr.get("minutes"),
+                            "price": _slots.PRICE.get(s), "after_deadline": True, "instahelp": s.startswith("InstaHelp"),
+                            "why": "The soonest option. It finishes after your deadline, but it gets the most important part done.",
+                            "watch_out": "Starts after your deadline." if not s.startswith("InstaHelp") else "A quick tidy, not a deep clean."}
+                    order = (_slots.mins_of(t0, now) if hasattr(_slots, "mins_of") else 0, key)
+                    if best is None or order < best[0]:
+                        best = (order, cand)
+            if best:
+                plan = [best[1]]
+                missed = [m for m in missed if m["service"] != best[1]["service"]]
         if not plan and asks < 2 and not last_was_ask and not any(m.get("earliest") for m in missed):   # nothing fits and no time known
             q = ("Nothing can be finished in that time. Which room or service matters most, "
                  "or could some of it wait until later today or tomorrow?")

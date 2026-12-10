@@ -122,10 +122,11 @@ function reply(d){
   if(d.tool==="ask"){add(tool+esc(r.question),"bot");history.push({role:"assistant",text:r.question,tool:"ask"});return}
   if(d.tool!=="plan"){add(tool+esc(r.answer),"bot");history.push({role:"assistant",text:r.answer,tool:d.tool});return}
   const id="p"+(++n); plans[id]=r.plan.map(p=>({...p,on:true,times:[p.slot,...(p.other_slots||[])].sort(byTime)}));
-  const ck=r.checks||[], fit=(r.plan||[]).length, sw=(r.plan||[]).filter(p=>p.instead_of).length, miss=(r.missed||[]).filter(m=>!m.covered_by).length;
+  const late=(r.plan||[]).length>0&&(r.plan||[]).every(p=>p.after_deadline);
+  const ck=r.checks||[], fit=(r.plan||[]).filter(p=>!p.after_deadline).length, sw=(r.plan||[]).filter(p=>p.instead_of).length, miss=(r.missed||[]).filter(m=>!m.covered_by).length;
   const work=`<div class="tip" style="margin:0 0 8px"><b>The app would have said "no slots". Here's what I did instead:</b><br>
    checked ${ck.length} service${ck.length==1?"":"s"} against your deadline · ${fit} fit in time${sw?` · swapped ${sw} that had no slot for smaller ones`:""}${miss?` · ${miss} can't be done in time (earliest time shown)`:""}</div>`;
-  let h=tool+work+(r.note?`<div class="warn" style="margin-bottom:6px">${esc(r.note)}</div>`:"")+`<div class="head">${r.plan.length?"Here's a plan that fits":"Nothing can be done before your deadline"}</div><div class="meta">It's ${esc(r.now)} · needed by ${esc(r.deadline||"")}${r.deadline_hours?` (about ${Math.round(r.deadline_hours)} h)`:""} · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
+  let h=tool+work+(r.note?`<div class="warn" style="margin-bottom:6px">${esc(r.note)}</div>`:"")+`<div class="head">${late?"Nothing can finish before your deadline. Here's the soonest option":r.plan.length?"Here's a plan that fits":"Nothing can be done before your deadline"}</div><div class="meta">It's ${esc(r.now)} · needed by ${esc(r.deadline||"")}${r.deadline_hours?` (about ${Math.round(r.deadline_hours)} h)`:""} · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
   if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
     <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
   if(r.next_time) h+=`<div class="tip">💡 <b>Next time:</b> ${esc(r.next_time)}</div>`;
@@ -135,7 +136,7 @@ function reply(d){
 function draw(id){
   const ps=plans[id];
   $("#"+id).innerHTML=ps.length?ps.map((p,i)=>`<div class="card ${p.on?"":"off"}"><div class="ico">${icon(p.service)}</div><div class="body">
-    <div class="row"><span class="name">${esc(p.service)}${p.instead_of?'<span class="tag alt">backup</span>':'<span class="tag">slot free</span>'}</span><span class="price">${p.price?inr(p.price):""}</span></div>
+    <div class="row"><span class="name">${esc(p.service)}${p.after_deadline?'<span class="tag alt">after your deadline</span>':p.instead_of?'<span class="tag alt">backup</span>':'<span class="tag">slot free</span>'}</span><span class="price">${p.price?inr(p.price):""}</span></div>
     ${p.instead_of?`<div class="sub">Instead of ${esc(p.instead_of)}${p.instead_of_price?` (${inr(p.instead_of_price)})`:""}, which has no slot in time</div>`:""}
     <div class="why">${esc(p.why)}</div>${p.watch_out?`<div class="warn">⚠️ ${esc(p.watch_out)}</div>`:""}
     <div class="times">${p.times.map(t=>`<button class="t ${t===p.slot?"on":""}" data-time="${id}:${i}" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>

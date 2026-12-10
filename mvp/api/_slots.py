@@ -111,6 +111,19 @@ def _free(service, t, now, busy):
     return h < p
 
 
+def mins_of(label, now=None):
+    """Minutes from now for a label like "Today 2:00 PM" / "Tomorrow 8:00 AM" / "Sat 10:00 AM" (for sorting)."""
+    now = now or now_ist()
+    m = re.match(r"(\w+) (\d+):(\d+) (AM|PM)", label or "")
+    if not m:
+        return 10 ** 6
+    day = {"Today": 0, "Tomorrow": 1}.get(m.group(1))
+    if day is None:
+        day = (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].index(m.group(1)) - now.weekday()) % 7
+    h = int(m.group(2)) % 12 + (12 if m.group(4) == "PM" else 0)
+    return day * 1440 + h * 60 + int(m.group(3)) - (now.hour * 60 + now.minute)
+
+
 def slots(service, deadline_hours, busy=False, now=None, limit=4):
     """Free start times for a service that finish before the deadline. Also the earliest slot after it."""
     service = canonical(service) or service
