@@ -338,7 +338,28 @@ def build_plan(cands, deadline_hours, busy, now=None, msg=""):
         if backup:
             plan.append(backup)
         missed.append({"service": c["service"], "earliest": r.get("earliest_after"), "covered_by": backup and backup["service"]})
-    return plan, missed, checks
+    # No double-selling (eval F18): a full home deep clean already covers the rooms, so if it fits, drop room cleans.
+    ROOMS = re.compile(r"^(Bathroom|Kitchen|Living room|Bedroom|Balcony) cleaning$|^InstaHelp")
+    if any(p["service"] == "Full home deep cleaning" for p in plan):
+        dropped = [p for p in plan if ROOMS.search(p["service"])]
+        plan = [p for p in plan if not ROOMS.search(p["service"])]
+        missed = [m for m in missed if not ROOMS.search(m["service"]) and m["service"] != "Full home deep cleaning"]
+        for p in dropped:
+            checks.append({"service": p["service"], "free": 0, "note": "covered by the deep clean"})
+    # At most one InstaHelp per plan: it is a last resort, not a bundle.
+    seen_ih, keep = False, []
+    for p in plan:
+        if p.get("instahelp") or p["service"].startswith("InstaHelp"):
+            if seen_ih:
+                missed.append({"service": p.get("instead_of") or p["service"], "earliest": None, "covered_by": None})
+                continue
+            seen_ih = True
+        keep.append(p)
+    uniq, seen_m = [], set()
+    for m in missed:                                      # one line per service in "couldn't fit"
+        if m["service"] not in seen_m:
+            seen_m.add(m["service"]); uniq.append(m)
+    return keep, uniq, checks
 
 
 SPLIT = {"Full home deep cleaning": ["Bathroom cleaning", "Kitchen cleaning", "Living room cleaning"]}
