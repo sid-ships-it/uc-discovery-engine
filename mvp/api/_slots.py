@@ -115,6 +115,9 @@ def slots(service, deadline_hours, busy=False, now=None, limit=4):
         t += dt.timedelta(minutes=30)
         if t.hour >= 20:
             t = (t + dt.timedelta(days=1)).replace(hour=8, minute=0)
-    fmt = lambda x: x.strftime("%a %-I:%M %p")
+    def fmt(x):                                          # "Today 2:00 PM" reads better than "Thu 2:00 PM"
+        d = (x.date() - now.date()).days
+        day = "Today" if d == 0 else "Tomorrow" if d == 1 else x.strftime("%a")
+        return f"{day} {x:%-I:%M %p}"
     return {"service": service, "known": True, "minutes": mins,
             "fits": [fmt(x) for x in fits], "earliest_after": fmt(after) if after else None}

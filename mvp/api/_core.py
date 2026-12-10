@@ -246,6 +246,9 @@ You are talking with the customer. Use the conversation so far. Reply with ONE o
   and the deadline is under 5 hours, ask which rooms matter most.
 - "answer": a question about home services that is not a request for a plan. NEVER answer anything unrelated to home
   services (poems, jokes, coding, general knowledge): that is out_of_scope.
+If the customer says the plan is too expensive or asks for only the important ones, plan again with the FEWEST
+services that still meet the goal: mark everything optional as "nice", prefer smaller services and InstaHelp for a
+light tidy-up. Never offer discounts or change prices.
 If a message mixes something you cannot do (call me, book it, contact a pro) with a real need, use "plan" for the need;
 the app tells the customer which part it can't do.
 - "out_of_scope": a request to book, call or message someone, get a discount, pay extra for speed, pay a pro
@@ -274,7 +277,7 @@ REFUSE = ("I can't do that here. I don't book, contact professionals, change pri
           "What I can do: find the smaller services that could still get the job done in time, in the app.")
 
 BLOCK = re.compile(r"\b(book (it|this|that|for me)|call (him|her|them)|message (him|her|them)|discount|coupon|"
-                   r"surcharge|pay (extra|more)|cheaper|pay (him|her|them) directly)\b", re.I)
+                   r"surcharge|pay (extra|more)|pay (him|her|them) directly)\b", re.I)
 OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outside (the )?app|other apps?|"
                      r"another app|parlou?r)\b", re.I)
 
@@ -372,7 +375,7 @@ def fallback_plan(msg, busy, now):
     plan, missed, checks = build_plan(cands, dl, busy, now)
     return {"note": "The AI is slow right now, so this plan was worked out by simple rules. Check it before booking.",
             "deadline_hours": round(dl, 1), "plan": plan, "missed": missed, "checks": checks, "next_time": "",
-            "simulated": True, "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
+            "simulated": True, "now": f"{now:%-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
 
 
 def run_agent(data):
@@ -425,7 +428,15 @@ def run_agent(data):
             dl = max(0.5, min(float(dl), 96))
         except (TypeError, ValueError):
             dl = 24
-        plan, missed, checks = build_plan(out.get("candidates") or [], dl, busy, now)
+        cands = out.get("candidates") or []
+        trim = re.search(r"expensive|costly|cheaper|budget|too much|only (the )?(important|essential|necessary)|"
+                         r"fewer|less (services|money)|reduce", msg, re.I)
+        if trim:                                          # customer asked for less: keep must-haves only, max 2
+            cands = [x for x in cands if isinstance(x, dict) and x.get("priority", "must") == "must"]
+            mains = [x for x in cands if not x.get("fallback_for")][:2]
+            keep = {m.get("service") for m in mains}
+            cands = mains + [x for x in cands if x.get("fallback_for") in keep]
+        plan, missed, checks = build_plan(cands, dl, busy, now)
         wants_call = re.search(r"\b(call|phone|ring|message|whatsapp|text) me\b", msg, re.I)
         wants_book = re.search(r"\bbook\b", msg, re.I)
         note = ("I can't call or message you, but here's what's free in time." if wants_call else
@@ -436,7 +447,7 @@ def run_agent(data):
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
         res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
-               "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
+               "now": f"{now:%-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res, "ai": _last["provider"]}
 
 
