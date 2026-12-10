@@ -107,7 +107,7 @@ table{{border-collapse:collapse;width:100%;font-size:15px}}th,td{{border:1px sol
 th{{background:#1F4E79;color:#fff}}tr:nth-child(even){{background:#f4f6f9}}.q{{border-left:4px solid #1F4E79;padding:6px 10px;margin:8px 0;background:#f7f7f7}}
 .meta{{color:#555;font-size:14px}}input,select{{font-size:16px;padding:6px;margin:4px}}</style></head><body>
 <h1>Why customers do or do not book Urban Company again: discovery engine results</h1>
-<p class="meta">Built from public data only. Updated {dt.date.today():%d %b %Y}. Reruns weekly via a scheduled job. Personal names were never stored; phone numbers are redacted.</p>
+<p class="meta">Built from public data only. Updated {dt.date.today():%d %b %Y}. Reruns daily via a scheduled job. Personal names were never stored; phone numbers are redacted.</p>
 {body}
 <section><h2>Search customer quotes</h2>
 <p class="meta">A sample of {len(qdata):,} UC customer items, mixed across sources and star ratings. Type a word (e.g. "same person", "directly", "local", "warranty").</p>

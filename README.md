@@ -4,7 +4,7 @@ Why do customers who had a completed Urban Company booking book again within 90 
 This engine reads public customer feedback at scale and turns it into comparable, bias-corrected evidence.
 
 **Results page:** https://sid-ships-it.github.io/uc-discovery-engine/
-**Re-run it yourself:** Actions tab → "weekly-discovery-run" → Run workflow. It also runs every Monday 09:00 IST.
+**Re-run it yourself:** Actions tab → "weekly-discovery-run" → Run workflow. It also runs every day at 09:00 IST.
 
 ## What it does
 
