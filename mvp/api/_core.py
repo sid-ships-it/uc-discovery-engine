@@ -448,6 +448,13 @@ def run_agent(data):
             mains = [x for x in cands if not x.get("fallback_for")][:2]
             keep = {m.get("service") for m in mains}
             cands = mains + [x for x in cands if x.get("fallback_for") in keep]
+        if not trim:                                      # every service the customer named gets checked
+            have = {_slots.canonical(x.get("service")) or x.get("service") for x in cands if isinstance(x, dict)}
+            for part in re.split(r",|\band\b|\.|;|\+|&", msg):
+                k = _slots.canonical(part)
+                if k and k not in have and not k.startswith("InstaHelp"):
+                    cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
+                    have.add(k)
         code_dl = parse_deadline(msg, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
