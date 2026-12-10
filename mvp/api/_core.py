@@ -124,7 +124,7 @@ def groq_call(system, user, shape, model=None):
                                  method="POST", headers={"Content-Type": "application/json",
                                                          "Authorization": "Bearer " + GROQ_KEY,
                                                          "User-Agent": "get-it-done-prototype"})
-    with urllib.request.urlopen(req, timeout=8 if model else 10) as r:
+    with urllib.request.urlopen(req, timeout=6 if model else 8) as r:
         out = json.load(r)
     val = json.loads(out["choices"][0]["message"]["content"])
     if isinstance(val, list):
@@ -178,7 +178,7 @@ def gemini_call(system, user, shape):
     model = pick_model()
     start, think = time.time(), True
     for attempt in range(4):
-        left = 10 - (time.time() - start)                 # give up early; a code-only plan takes over
+        left = 8 - (time.time() - start)                 # give up early; a code-only plan takes over
         if left < 6:
             break
         cfg = dict(body["generationConfig"])
@@ -402,6 +402,8 @@ def parse_deadline(msg, now):
     if re.search(r"weekend|saturday|sunday", msg, re.I):
         return 60
     if re.search(r"today|tonight", msg, re.I):
+        if now.hour >= 19:                                # professionals work 8 am - 8 pm: "today" is over
+            return None
         return max(1, (now.replace(hour=20, minute=0) - now).total_seconds() / 3600)
     return None
 
@@ -519,6 +521,10 @@ def run_agent(data):
         code_dl = parse_deadline(said, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
+        after_hours = bool(re.search(r"today|tonight", said, re.I)) and now.hour >= 19 and not re.search(
+            r"\d\s?(am|pm)|in \d+ ?(h|hour|min)", said, re.I)
+        if after_hours:
+            dl = 0.5                                      # nothing can happen today; offer the soonest option
         full = primary_service(said)
         plan, missed, checks = build_plan(cands, dl, busy, now, said, full)
         if not plan:                                      # AI gave nothing usable: retry with services found by code
@@ -527,10 +533,11 @@ def run_agent(data):
                 plan, missed, checks = fb["plan"], fb["missed"], fb["checks"]
         wants_call = re.search(r"\b(call|phone|ring|message|whatsapp|text) me\b", msg, re.I)
         wants_book = re.search(r"\bbook\b", msg, re.I)
-        note = ("I can't call or message you, but here's what's free in time." if wants_call else
+        note = ("Professionals work 8 am to 8 pm, so nothing can be done today. Here is the soonest option."
+                if after_hours else None) or ("I can't call or message you, but here's what's free in time." if wants_call else
                 "I can't book for you, but here's what's free in time. You book it in the app." if wants_book else "")
         if not plan:                                      # rule (S35): never end with "no slots" for everything
-            opts = [x["service"] for x in cands if isinstance(x, dict) and x.get("service") != full] or [full]
+            opts = [full] + [x["service"] for x in cands if isinstance(x, dict) and x.get("service") != full]
             if full and CLEANING.search(full):
                 opts += ["InstaHelp quick help"]
             best = None
@@ -543,7 +550,7 @@ def run_agent(data):
                             "price": _slots.PRICE.get(s), "after_deadline": True, "instahelp": s.startswith("InstaHelp"),
                             "why": "The soonest option. It finishes after your deadline, but it gets the most important part done.",
                             "watch_out": "Starts after your deadline." if not s.startswith("InstaHelp") else "A quick tidy, not a deep clean."}
-                    order = (_slots.mins_of(t0, now) if hasattr(_slots, "mins_of") else 0, key)
+                    order = (_slots.mins_of(t0, now), 0 if s == full else 1, key)   # soonest; the one they asked for wins ties
                     if best is None or order < best[0]:
                         best = (order, cand)
             if best:
@@ -557,7 +564,8 @@ def run_agent(data):
         by = (by + _slots.dt.timedelta(minutes=7)).replace(second=0, microsecond=0)
         by = by.replace(minute=by.minute - by.minute % 15)    # show 5:00 PM, not 4:59 PM
         day = "today" if by.date() == now.date() else "tomorrow" if (by.date() - now.date()).days == 1 else f"{by:%a}"
-        res = {"note": note, "deadline_hours": round(dl, 1), "deadline": f"{by:%-I:%M %p} {day}", "plan": plan, "missed": missed, "checks": checks,
+        res = {"note": note, "deadline_hours": None if after_hours else round(dl, 1),
+               "deadline": "today (closed: 8 am to 8 pm)" if after_hours else f"{by:%-I:%M %p} {day}", "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
                "now": f"{now:%-I:%M %p}", "scenario": _slots.scenario_label(busy, now)}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res, "ai": _last["provider"]}
