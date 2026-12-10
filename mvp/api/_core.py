@@ -457,7 +457,8 @@ def run_agent(data):
     asks = sum(1 for h in hist if h.get("tool") == "ask")
     ctx = (f"Current time: {now:%A %d %b, %I:%M %p}. Scenario: {'busy festival weekend' if busy else 'normal day'}.\n"
            f"Conversation so far:\n{convo or '(none)'}\nCustomer: {msg}"
-           + ("\nYou have already asked enough questions: make a plan now with sensible assumptions." if asks >= 2 else ""))
+           + ("\nThe customer has just answered your question. Make a plan now with sensible assumptions; do not ask again."
+              if asks >= 1 else ""))
     try:
         out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
     except RuntimeError:
@@ -475,7 +476,9 @@ def run_agent(data):
                       r"fridge|plumb|tap|leak|electric|carpent|pest|instahelp|slot|service|professional|pro\b|guest|book", re.I)
     if tool == "answer" and not HOME.search(msg):
         tool = "out_of_scope"
-    if tool == "ask" and asks >= 2:
+    last_was_ask = bool(hist) and hist[-1].get("tool") == "ask"
+    said = " . ".join([redact(str(h.get("text", ""))) for h in hist if h.get("role") == "user"] + [msg])   # all they said
+    if tool == "ask" and (asks >= 2 or last_was_ask):         # never ask twice in a row: use the answer given
         tool = "plan"
     res = {"answer": REFUSE} if tool == "out_of_scope" else {}
     if tool == "ask":
@@ -508,20 +511,20 @@ def run_agent(data):
                 if k and k not in have and not k.startswith("InstaHelp"):
                     cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
                     have.add(k)
-        code_dl = parse_deadline(msg, now)                # explicit times in the message beat the AI's estimate
+        code_dl = parse_deadline(said, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
-        full = primary_service(msg)
-        plan, missed, checks = build_plan(cands, dl, busy, now, msg, full)
+        full = primary_service(said)
+        plan, missed, checks = build_plan(cands, dl, busy, now, said, full)
         if not plan:                                      # AI gave nothing usable: retry with services found by code
-            fb = fallback_plan(msg, busy, now)
+            fb = fallback_plan(said, busy, now)
             if fb and fb["plan"]:
                 plan, missed, checks = fb["plan"], fb["missed"], fb["checks"]
         wants_call = re.search(r"\b(call|phone|ring|message|whatsapp|text) me\b", msg, re.I)
         wants_book = re.search(r"\bbook\b", msg, re.I)
         note = ("I can't call or message you, but here's what's free in time." if wants_call else
                 "I can't book for you, but here's what's free in time. You book it in the app." if wants_book else "")
-        if not plan and asks < 2 and not any(m.get("earliest") for m in missed):   # nothing fits and no time known
+        if not plan and asks < 2 and not last_was_ask and not any(m.get("earliest") for m in missed):   # nothing fits and no time known
             q = ("Nothing can be finished in that time. Which room or service matters most, "
                  "or could some of it wait until later today or tomorrow?")
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
