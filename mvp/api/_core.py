@@ -90,7 +90,7 @@ def pick_model(refresh=False):
 
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
-_last = {"provider": ""}
+_last = {"provider": "", "groq_error": ""}
 
 
 def groq_call(system, user, shape):
@@ -119,8 +119,14 @@ def gemini(system, user, shape):
     if GROQ_KEY:
         try:
             v = groq_call(system, user, shape); _last["provider"] = "groq:" + GROQ_MODEL; return v
-        except Exception:
-            pass                                          # fall through to Gemini
+        except urllib.error.HTTPError as e:                # keep only the status and Groq's short error text
+            try:
+                msg = json.loads(e.read()).get("error", {}).get("message", "")[:160]
+            except Exception:
+                msg = ""
+            _last["groq_error"] = f"HTTP {e.code} {msg}"
+        except Exception as e:
+            _last["groq_error"] = type(e).__name__
     if not KEY:
         raise RuntimeError("The AI service is slow right now. Please try again in a minute.")
     v = gemini_call(system, user, shape); _last["provider"] = "gemini:" + str(_model.get("name")); return v
@@ -354,8 +360,13 @@ def run_agent(data):
         out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
     except RuntimeError:
         fb = fallback_plan(msg, busy, now)               # deck risk #6: code-only plan when the AI is down
-        if fb is None:
-            raise
+        if fb is None:                                    # no service or deadline to work from: refuse or ask, never fail
+            HOME_W = re.compile(r"clean|bath|kitchen|sofa|home|house|room|salon|hair|facial|wax|makeup|mani|pedi|"
+                                r"massage|\bac\b|fridge|plumb|tap|leak|electric|carpent|pest|guest|service", re.I)
+            if not HOME_W.search(msg):
+                return {"tool": "out_of_scope", "reason": "Not about home services", "result": {"answer": REFUSE}}
+            return {"tool": "ask", "reason": "AI unavailable: asking for what the rules need",
+                    "result": {"question": "Which services do you need, and by what time? For example: bathroom and kitchen by 7 pm."}}
         return {"tool": "plan", "reason": "AI unavailable: plan built by rules in code", "result": fb}
     tool = out.get("tool") if out.get("tool") in ("ask", "plan", "answer", "out_of_scope") else "plan"
     HOME = re.compile(r"clean|bath|kitchen|sofa|home|house|room|salon|hair|facial|wax|makeup|mani|pedi|massage|ac\b|"
