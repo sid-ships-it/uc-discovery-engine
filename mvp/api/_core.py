@@ -436,7 +436,14 @@ def run_agent(data):
             mains = [x for x in cands if not x.get("fallback_for")][:2]
             keep = {m.get("service") for m in mains}
             cands = mains + [x for x in cands if x.get("fallback_for") in keep]
+        code_dl = parse_deadline(msg, now)                # explicit times in the message beat the AI's estimate
+        if code_dl:
+            dl = code_dl
         plan, missed, checks = build_plan(cands, dl, busy, now)
+        if not plan:                                      # AI gave nothing usable: retry with services found by code
+            fb = fallback_plan(msg, busy, now)
+            if fb and fb["plan"]:
+                plan, missed, checks = fb["plan"], fb["missed"], fb["checks"]
         wants_call = re.search(r"\b(call|phone|ring|message|whatsapp|text) me\b", msg, re.I)
         wants_book = re.search(r"\bbook\b", msg, re.I)
         note = ("I can't call or message you, but here's what's free in time." if wants_call else
