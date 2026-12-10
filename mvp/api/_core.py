@@ -285,11 +285,22 @@ OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outs
 CLEANING = re.compile(r"clean|wash|tidy|insta ?help", re.I)   # InstaHelp can only stand in for cleaning jobs
 
 
-def build_plan(cands, deadline_hours, busy, now=None):
+def build_plan(cands, deadline_hours, busy, now=None, msg=""):
     """Deterministic: check simulated slots for each candidate, pick a time, use fallbacks when a must has no slot."""
     cands = [c for c in cands if isinstance(c, dict) and not OUTSIDE.search(str(c.get("service", "")) + " " + str(c.get("why", "")))]
     for c in cands:
         c["service"] = _slots.canonical(c.get("service")) or str(c.get("service", ""))[:60]
+    # InstaHelp is a last resort (PM rule S11/S27): never a first choice. Attach it as the backup of a core cleaning
+    # service; if the AI gave no cleaning service, add the closest one so the customer sees it was tried first.
+    core = [c for c in cands if not c.get("fallback_for") and CLEANING.search(c["service"]) and not c["service"].startswith("InstaHelp")]
+    for c in [c for c in cands if c["service"].startswith("InstaHelp") and not c.get("fallback_for")]:
+        if not core:
+            found = [k for k in (_slots.canonical(p) for p in re.split(r",|\band\b|\.|;", msg)) if k and CLEANING.search(k)
+                     and not k.startswith("InstaHelp")]
+            first = {"service": found[0] if found else "Living room cleaning", "why": "The cleaning you asked for",
+                     "priority": "must", "fallback_for": None}
+            cands.insert(cands.index(c), first); core = [first]
+        c["fallback_for"] = core[0]["service"]
     used, plan, missed, checks = set(), [], [], []
     def pick(c):
         r = _slots.slots(c["service"], deadline_hours, busy, now=now)
@@ -372,16 +383,16 @@ def fallback_plan(msg, busy, now):
         cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
         for sub in SPLIT.get(k, []):
             cands.append({"service": sub, "why": f"Smaller job instead of {k.lower()}", "priority": "must", "fallback_for": k})
-    plan, missed, checks = build_plan(cands, dl, busy, now)
+    plan, missed, checks = build_plan(cands, dl, busy, now, msg)
     return {"note": "The AI is slow right now, so this plan was worked out by simple rules. Check it before booking.",
             "deadline_hours": round(dl, 1), "plan": plan, "missed": missed, "checks": checks, "next_time": "",
-            "simulated": True, "now": f"{now:%-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
+            "simulated": True, "now": f"{now:%-I:%M %p}", "scenario": _slots.scenario_label(busy, now)}
 
 
 def run_agent(data):
     hist = [h for h in (data.get("history") or []) if isinstance(h, dict)][-8:]
     msg = redact(str(data.get("message", "")))[:MAX_CHARS]
-    busy = bool(data.get("busy"))
+    busy_given = "busy" in data
     for rx, text in REFUSALS:                            # specific, deterministic refusals
         if rx.search(msg):
             return {"tool": "out_of_scope", "reason": "Outside what the assistant does", "result": {"answer": text}}
@@ -394,6 +405,7 @@ def run_agent(data):
     fix = str(data.get("now_override", ""))[:16]           # eval runs only: fixed simulated clock, e.g. 2026-12-10T10:00
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", fix):
         now = _slots.dt.datetime.fromisoformat(fix).replace(tzinfo=_slots.IST)
+    busy = bool(data.get("busy")) if busy_given else _slots.busy_today(now)   # automatic from the date
     asks = sum(1 for h in hist if h.get("tool") == "ask")
     ctx = (f"Current time: {now:%A %d %b, %I:%M %p}. Scenario: {'busy festival weekend' if busy else 'normal day'}.\n"
            f"Conversation so far:\n{convo or '(none)'}\nCustomer: {msg}"
@@ -439,7 +451,7 @@ def run_agent(data):
         code_dl = parse_deadline(msg, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
-        plan, missed, checks = build_plan(cands, dl, busy, now)
+        plan, missed, checks = build_plan(cands, dl, busy, now, msg)
         if not plan:                                      # AI gave nothing usable: retry with services found by code
             fb = fallback_plan(msg, busy, now)
             if fb and fb["plan"]:
@@ -454,7 +466,7 @@ def run_agent(data):
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
         res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
-               "now": f"{now:%-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
+               "now": f"{now:%-I:%M %p}", "scenario": _slots.scenario_label(busy, now)}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res, "ai": _last["provider"]}
 
 

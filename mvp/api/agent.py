@@ -22,7 +22,7 @@ class handler(BaseHTTPRequestHandler):
             m = _core.pick_model() if _core.KEY else None
         except Exception as e:
             m = f"error: {type(e).__name__}"
-        self._send(200, {"ok": True, "ai_configured": bool(_core.KEY or _core.GROQ_KEY), "groq": bool(_core.GROQ_KEY), "groq_model": _core._groq.get("name") or None, "groq_last_error": _core._last.get("groq_error") or None, "gemini_model": m})
+        self._send(200, {"ok": True, "ai_configured": bool(_core.KEY or _core.GROQ_KEY), "groq": bool(_core.GROQ_KEY), "groq_model": _core._groq.get("name") or None, "groq_last_error": _core._last.get("groq_error") or None, "gemini_model": m, "scenario_today": _core._slots.scenario_label(_core._slots.busy_today())})
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)

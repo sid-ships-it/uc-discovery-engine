@@ -62,8 +62,7 @@ textarea:focus{border-color:var(--brand)}
 .cat span{display:grid;place-items:center;height:62px;border-radius:14px;background:#f4f3f6;font-size:30px;margin-bottom:6px}
 .tabs{position:sticky;bottom:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 0;font-size:12px;text-align:center;color:#888}.tabs .on{color:#111;font-weight:700}.toast{position:absolute;left:16px;right:16px;top:150px;z-index:20;background:#111;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}</style></head><body><div class="phone">
 <div class="top"><div class="logo">⚡</div><div><h1>Get it done</h1><p>No slot for what you wanted? I'll find a way, in time.</p></div></div>
-<div class="simbar">Prototype · slots &amp; prices simulated
- <div class="seg"><button id="normal" class="on">Normal day</button><button id="busy">Festival rush</button></div></div>
+<div class="simbar">Prototype · slots &amp; prices simulated · <span id="scen">today: checking…</span></div>
 <div class="book" id="book" style="padding:0;min-height:0">
  <div id="pick">
   <div class="hero"><div class="eta">Home services</div><div class="addr">Home · your area</div>
@@ -90,7 +89,7 @@ textarea:focus{border-color:var(--brand)}
  <div class="tabs"><span class="on">🏠<br>Home</span><span>💄<br>Beauty</span><span>🧽<br>Cleaning</span><span>🔧<br>Repairs</span><span>📋<br>Bookings</span></div>
 </div>
 <div class="feed" id="chat" style="display:none">
- <div class="intro"><b>When the app shows no slot, I check every smaller service that could still get it done before your deadline, and hand you a plan to book.</b><br><br>Take a quick look around your home and jot down what you want done today, and by when.
+ <div class="intro"><i style="color:#8a8794">When the app shows no slot, I check every smaller service that could still get it done before your deadline, and hand you a plan to book.</i><br><br>Take a quick look around your home and jot down what you want done today, and by when.
  <em>For example: “Guests are coming at 7 pm. The bathroom and living room need cleaning, the kitchen is messy, and I want a haircut.”</em></div>
  <button class="chip" id="template">✏️ Help me write it</button>
 </div>
@@ -109,12 +108,12 @@ const byTime=(a,b)=>mins(a)-mins(b);
 const icon=s=>(ICONS.find(([r])=>r.test(s))||[0,"🧰"])[1];
 let history=[], busy=false, plans={}, n=0;
 function add(html,cls){$("#chat").insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`);$("#chat").scrollTop=1e9;return $("#chat").lastElementChild}
-$("#normal").onclick=()=>{busy=false;$("#normal").classList.add("on");$("#busy").classList.remove("on")};
-$("#busy").onclick=()=>{busy=true;$("#busy").classList.add("on");$("#normal").classList.remove("on")};
+
+fetch("/api/agent").then(r=>r.json()).then(d=>{$("#scen").textContent="today: "+(d.scenario_today||"normal day")+" (set by date)"}).catch(()=>{$("#scen").textContent=""});
 async function send(text){
   if(!text) return; add(esc(text),"me"); $("#msg").value=""; $("#send").disabled=true;
   const wait=add('<span class="sub dots">Checking slots</span>',"bot");
-  try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history,busy})});
+  try{const r=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history})});
     const d=await r.json(); if(!r.ok) throw new Error(d.error||"Error"); wait.remove(); history.push({role:"user",text}); reply(d)}
   catch(e){wait.innerHTML=`<span class="err">${esc(e.message)}</span>`}
   $("#send").disabled=false}

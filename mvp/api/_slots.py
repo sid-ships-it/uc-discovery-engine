@@ -7,7 +7,7 @@ replaced by UC's own availability data. Until then, availability follows simple 
   x lead time   within 2 hours 0.4, 2-6 hours 0.7, later 1.0   (same-day is hardest: reviews and interviews say so)
   x evening     after 5 pm 0.7
   x weekend     Sat/Sun 0.8
-  x busy day    festival weekend scenario 0.45 (pre-festival demand; switch in the app); InstaHelp 0.75 and no
+  x busy day    weekends and festival weeks 0.45, applied automatically from the date; InstaHelp 0.75 and no
                 same-day penalty, since it is built for short notice
   x AC season   April-June 0.4 for AC services (engine: AC mentions peak at ~10% of reviews in Apr-May, 0.7% by Nov)
 Working hours 8:00-20:00, 30-minute start slots, earliest start 45 minutes from now (travel time). A job must finish before the customer's deadline.
@@ -23,6 +23,7 @@ SERVICES = {
     "Kitchen cleaning":         (r"kitchen", 120, 0.50),
     "Sofa cleaning":            (r"sofa|couch", 60, 0.45),
     "Living room cleaning":     (r"living ?room|hall|drawing room", 90, 0.50),
+    "Bedroom cleaning":         (r"bed ?room", 90, 0.50),
     "Full home deep cleaning":  (r"deep|full home|whole home|entire home", 300, 0.20),
     "Carpet cleaning":          (r"carpet|rug", 60, 0.45),
     "Mattress cleaning":        (r"mattress", 60, 0.45),
@@ -44,11 +45,27 @@ SERVICES = {
 
 
 # Indicative prices in INR, SIMULATED placeholders for the prototype (labelled in the app). Not UC's prices.
-PRICE = {"Bathroom cleaning": 499, "Kitchen cleaning": 799, "Sofa cleaning": 599, "Living room cleaning": 699,
+PRICE = {"Bathroom cleaning": 499, "Kitchen cleaning": 799, "Sofa cleaning": 599, "Living room cleaning": 699, "Bedroom cleaning": 599,
          "Full home deep cleaning": 3499, "Carpet cleaning": 449, "Mattress cleaning": 449, "Balcony cleaning": 399,
          "Haircut": 349, "Facial": 999, "Manicure and pedicure": 899, "Waxing": 499, "Threading": 99, "Makeup": 1999,
          "Massage": 1299, "AC service": 599, "Plumber": 199, "Electrician": 199, "Carpenter": 199,
          "Pest control": 999, "InstaHelp quick help": 199}
+
+
+# Busy days, applied automatically by date (no switch for the customer): weekends and festival weeks.
+FESTIVAL_DAYS = {"2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01", "2027-01-14", "2027-03-22", "2027-03-23"}
+
+
+def busy_today(now=None):
+    now = now or now_ist()
+    return now.weekday() >= 5 or now.strftime("%Y-%m-%d") in FESTIVAL_DAYS
+
+
+def scenario_label(busy, now=None):
+    now = now or now_ist()
+    if not busy:
+        return "normal day"
+    return "festival rush" if now.strftime("%Y-%m-%d") in FESTIVAL_DAYS else "weekend rush"
 
 
 def canonical(name):
