@@ -99,7 +99,7 @@ def gemini(system, user, shape):
     model = pick_model()
     start, think = time.time(), True
     for attempt in range(4):
-        left = 50 - (time.time() - start)                 # stay inside Vercel's 60 s limit
+        left = 25 - (time.time() - start)                 # give up early; a code-only plan takes over
         if left < 6:
             break
         cfg = dict(body["generationConfig"])
@@ -248,6 +248,54 @@ def build_plan(cands, deadline_hours, busy, now=None):
     return plan, missed, checks
 
 
+SPLIT = {"Full home deep cleaning": ["Bathroom cleaning", "Kitchen cleaning", "Living room cleaning"]}
+
+
+def parse_deadline(msg, now):
+    """Hours until the deadline, from simple phrases. Used only by the code-only fallback."""
+    m = re.search(r"in (\d+(?:\.\d+)?) ?(hours?|hrs?|h)\b", msg, re.I)
+    if m:
+        return float(m.group(1))
+    m = re.search(r"in (\d+) ?min", msg, re.I)
+    if m:
+        return int(m.group(1)) / 60
+    m = re.search(r"\b(\d{1,2})(?::(\d{2}))? ?(am|pm)\b", msg, re.I)
+    if m:
+        h = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "pm" else 0)
+        t = now.replace(hour=h, minute=int(m.group(2) or 0))
+        if re.search(r"tomorrow", msg, re.I) or t <= now:
+            t += _slots.dt.timedelta(days=1)
+        return max(0.5, (t - now).total_seconds() / 3600)
+    if re.search(r"tomorrow", msg, re.I):
+        return (now.replace(hour=20, minute=0) + _slots.dt.timedelta(days=1) - now).total_seconds() / 3600
+    if re.search(r"weekend|saturday|sunday", msg, re.I):
+        return 60
+    if re.search(r"today|tonight", msg, re.I):
+        return max(1, (now.replace(hour=20, minute=0) - now).total_seconds() / 3600)
+    return None
+
+
+def fallback_plan(msg, busy, now):
+    """When the AI is slow or down: find services by keyword, read the deadline, build the plan in code."""
+    found = []
+    for part in re.split(r",|\band\b|\.|;|\+|&", msg):
+        k = _slots.canonical(part)
+        if k and k not in found:
+            found.append(k)
+    dl = parse_deadline(msg, now)
+    if not found or dl is None:
+        return None
+    cands = []
+    for k in found[:4]:
+        cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
+        for sub in SPLIT.get(k, []):
+            cands.append({"service": sub, "why": f"Smaller job instead of {k.lower()}", "priority": "must", "fallback_for": k})
+    plan, missed, checks = build_plan(cands, dl, busy, now)
+    return {"note": "The AI is slow right now, so this plan was worked out by simple rules. Check it before booking.",
+            "deadline_hours": round(dl, 1), "plan": plan, "missed": missed, "checks": checks, "next_time": "",
+            "simulated": True, "now": f"{now:%a %-I:%M %p}", "scenario": "busy festival weekend" if busy else "normal day"}
+
+
 def run_agent(data):
     hist = [h for h in (data.get("history") or []) if isinstance(h, dict)][-8:]
     msg = redact(str(data.get("message", "")))[:MAX_CHARS]
@@ -268,7 +316,13 @@ def run_agent(data):
     ctx = (f"Current time: {now:%A %d %b, %I:%M %p}. Scenario: {'busy festival weekend' if busy else 'normal day'}.\n"
            f"Conversation so far:\n{convo or '(none)'}\nCustomer: {msg}"
            + ("\nYou have already asked enough questions: make a plan now with sensible assumptions." if asks >= 2 else ""))
-    out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
+    try:
+        out = gemini(AGENT, ctx, '{"tool":"...","reason":"..."}')
+    except RuntimeError:
+        fb = fallback_plan(msg, busy, now)               # deck risk #6: code-only plan when the AI is down
+        if fb is None:
+            raise
+        return {"tool": "plan", "reason": "AI unavailable: plan built by rules in code", "result": fb}
     tool = out.get("tool") if out.get("tool") in ("ask", "plan", "answer", "out_of_scope") else "plan"
     HOME = re.compile(r"clean|bath|kitchen|sofa|home|house|room|salon|hair|facial|wax|makeup|mani|pedi|massage|ac\b|"
                       r"fridge|plumb|tap|leak|electric|carpent|pest|instahelp|slot|service|professional|pro\b|guest|book", re.I)
