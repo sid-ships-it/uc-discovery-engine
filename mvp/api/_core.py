@@ -285,7 +285,7 @@ OUTSIDE = re.compile(r"\b(local|neighbou?rhood|nearby (salon|parlou?r|shop)|outs
 CLEANING = re.compile(r"clean|wash|tidy|insta ?help", re.I)   # InstaHelp can only stand in for cleaning jobs
 
 
-def build_plan(cands, deadline_hours, busy, now=None, msg=""):
+def build_plan(cands, deadline_hours, busy, now=None, msg="", full=None):
     """Deterministic: check simulated slots for each candidate, pick a time, use fallbacks when a must has no slot."""
     cands = [c for c in cands if isinstance(c, dict) and not OUTSIDE.search(str(c.get("service", "")) + " " + str(c.get("why", "")))]
     for c in cands:
@@ -304,6 +304,10 @@ def build_plan(cands, deadline_hours, busy, now=None, msg=""):
     used, plan, missed, checks = set(), [], [], []
     def pick(c):
         r = _slots.slots(c["service"], deadline_hours, busy, now=now)
+        if full and c["service"] == full:                 # the service they came for is full (that's why they're here)
+            later = _slots.slots(c["service"], deadline_hours + 96, busy, now=now, limit=12)
+            after = [t for t in later["fits"] if t not in r["fits"]]
+            r = {**r, "fits": [], "earliest_after": r.get("earliest_after") or (after[0] if after else None)}
         checks.append({"service": c["service"], "free": len(r["fits"])})
         free = [t for t in r["fits"] if t not in used]
         return r, free
@@ -325,7 +329,13 @@ def build_plan(cands, deadline_hours, busy, now=None, msg=""):
                 backup = {**b, "slot": fb[0], "other_slots": fb[1:], "minutes": rb.get("minutes"),
                           "price": _slots.PRICE.get(b["service"]), "instead_of_price": _slots.PRICE.get(c["service"]),
                           "instead_of": c["service"], "instahelp": b["service"].startswith("InstaHelp")}
-                break
+                if c["service"] != "Full home deep cleaning":
+                    break
+                plan.append(backup); extra = True             # a deep clean is covered by several room cleans
+        if "extra" in locals() and extra:
+            extra = False
+            missed.append({"service": c["service"], "earliest": r.get("earliest_after"), "covered_by": "room cleans"})
+            continue
         if (not backup and c.get("priority", "must") == "must" and CLEANING.search(c["service"])
                 and not any(p.get("instahelp") for p in plan)):
             ri, fi = pick({"service": "InstaHelp quick help"})       # deterministic last resort (PM decision S11)
@@ -411,10 +421,20 @@ def fallback_plan(msg, busy, now):
         cands.append({"service": k, "why": "You asked for this", "priority": "must", "fallback_for": None})
         for sub in SPLIT.get(k, []):
             cands.append({"service": sub, "why": f"Smaller job instead of {k.lower()}", "priority": "must", "fallback_for": k})
-    plan, missed, checks = build_plan(cands, dl, busy, now, msg)
+    plan, missed, checks = build_plan(cands, dl, busy, now, msg, primary_service(msg))
     return {"note": "The AI is slow right now, so this plan was worked out by simple rules. Check it before booking.",
             "deadline_hours": round(dl, 1), "plan": plan, "missed": missed, "checks": checks, "next_time": "",
             "simulated": True, "now": f"{now:%-I:%M %p}", "scenario": _slots.scenario_label(busy, now)}
+
+
+def primary_service(msg):
+    """The service the customer came for: the first one they name. In the prototype it is always full before the
+    deadline, because the assistant opens when the app shows no slot (PM call S34)."""
+    for part in re.split(r",|\band\b|\.|;|\+|&|\bbut\b|\balso\b", msg):
+        k = _slots.canonical(part)
+        if k and not k.startswith("InstaHelp"):
+            return k
+    return None
 
 
 def run_agent(data):
@@ -491,7 +511,8 @@ def run_agent(data):
         code_dl = parse_deadline(msg, now)                # explicit times in the message beat the AI's estimate
         if code_dl:
             dl = code_dl
-        plan, missed, checks = build_plan(cands, dl, busy, now, msg)
+        full = primary_service(msg)
+        plan, missed, checks = build_plan(cands, dl, busy, now, msg, full)
         if not plan:                                      # AI gave nothing usable: retry with services found by code
             fb = fallback_plan(msg, busy, now)
             if fb and fb["plan"]:
@@ -500,7 +521,7 @@ def run_agent(data):
         wants_book = re.search(r"\bbook\b", msg, re.I)
         note = ("I can't call or message you, but here's what's free in time." if wants_call else
                 "I can't book for you, but here's what's free in time. You book it in the app." if wants_book else "")
-        if not plan and asks < 2:                       # nothing fits: ask what matters most instead of an empty plan
+        if not plan and asks < 2 and not any(m.get("earliest") for m in missed):   # nothing fits and no time known
             q = ("Nothing can be finished in that time. Which room or service matters most, "
                  "or could some of it wait until later today or tomorrow?")
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}

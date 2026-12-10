@@ -18,6 +18,8 @@ when, and it returns a plan of smaller services that still fit, with times and p
   plan built by rules in code. The customer always gets a reply.
 
 ## Simulated slots and prices
+The first service the customer names is always treated as full before their deadline, because the assistant only
+opens when the app shows no slot. The plan then shows its earliest free time and any alternatives that fit.
 `api/_slots.py` documents the rules: fewer slots on the same day, evenings and weekends tighter, deep cleans scarcest,
 AC scarce in April-June, and busier on weekends and festival days, set automatically by the date. Prices are
 indicative placeholders. In the real app both would come from Urban Company's live data.

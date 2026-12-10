@@ -129,7 +129,7 @@ function reply(d){
   if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
     <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
   if(r.next_time) h+=`<div class="tip">💡 <b>Next time:</b> ${esc(r.next_time)}</div>`;
-  h+=`<button class="cta" data-final="${id}">Review plan</button>`;
+  h+=r.plan.length?`<button class="cta" data-final="${id}">Review plan</button>`:`<div class="tip">Nothing else in the app does this job, so the earliest free time is above. Book that, or tell me if a later time works.</div>`;
   add(h,"bot"); draw(id);
   history.push({role:"assistant",text:"Plan: "+r.plan.map(p=>`${p.service} at ${p.slot}`).join("; ")+(r.missed.length?"; could not fit: "+r.missed.map(m=>m.service).join(", "):""),tool:"plan"})}
 function draw(id){
