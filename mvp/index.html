@@ -46,32 +46,47 @@ textarea:focus{border-color:var(--brand)}
 .send{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:18px;cursor:pointer;flex:none}
 .foot{font-size:11px;color:var(--muted);text-align:center;padding:0 16px 8px;background:#fff}
 .err{color:var(--bad)}.dots::after{content:"…";animation:d 1s steps(3) infinite}@keyframes d{0%{content:"."}50%{content:".."}100%{content:"..."}}
-.book{flex:1;overflow-y:auto;padding:16px}.book h2{font-size:17px;margin:4px 0 10px}
+.book{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column}#pick,#slotsv{flex:1}.book h2{font-size:17px;margin:4px 0 10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;cursor:pointer}
 .tile b{display:block;font-size:15px}.tile span{font-size:24px}.tile small{color:var(--muted)}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 14px}.slot{font-size:13px;text-align:center;border:1px dashed #d3d0dc;border-radius:10px;padding:7px 0;color:#a5a2ad;background:#fafafa}
 .slot s{display:block;font-size:11px}.rescue{border:2px solid var(--brand);border-radius:16px;padding:12px;background:var(--brand2)}
 .rescue .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rescue .chips button{font:inherit;font-size:14px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:6px 12px;cursor:pointer}
 .back{font:inherit;background:none;border:0;color:var(--brand);cursor:pointer;padding:0;margin-bottom:8px}
-.proto{font-size:12px;color:var(--muted);margin-top:12px}</style></head><body><div class="phone">
+.proto{font-size:12px;color:var(--muted);margin-top:12px}.hero{background:#111;color:#fff;padding:16px 16px 18px;border-radius:0 0 22px 22px}.eta{font-size:22px;font-weight:700}.addr{font-size:13px;color:#ccc;margin-bottom:12px}
+.search{background:#fff;color:#777;border-radius:999px;padding:11px 16px;font-size:15px}
+.gid{width:100%;margin-top:12px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#111;border:0;border-radius:16px;padding:12px 14px;cursor:pointer;
+ background:linear-gradient(135deg,#ffe9a8,#ffd56a);box-shadow:0 4px 14px rgba(255,200,60,.35)}.gid b{font-size:15px}.gid small{font-size:13px;color:#5a4500}
+.bolt{width:38px;height:38px;border-radius:12px;background:#111;color:#ffd56a;display:grid;place-items:center;font-size:20px;flex:none}.arrow{margin-left:auto;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;align-items:start}.cat{font:inherit;font-size:12.5px;line-height:1.25;background:none;border:0;cursor:pointer;text-align:center;color:#111}
+.cat span{display:grid;place-items:center;height:62px;border-radius:14px;background:#f4f3f6;font-size:30px;margin-bottom:6px}
+.tabs{position:sticky;bottom:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 0;font-size:12px;text-align:center;color:#888}.tabs .on{color:#111;font-weight:700}</style></head><body><div class="phone">
 <div class="top"><div class="logo">⚡</div><div><h1>Get it done</h1><p>No slot for what you wanted? I'll find a way, in time.</p></div></div>
 <div class="simbar">Prototype · slots &amp; prices simulated
  <div class="seg"><button id="normal" class="on">Normal day</button><button id="busy">Festival rush</button></div></div>
-<div class="book" id="book">
- <div id="pick"><h2>What do you want to book?</h2><div class="tiles">
-  <button class="tile" data-s="Full home deep cleaning"><span>🏠</span><b>Full home deep cleaning</b><small>4-5 hours</small></button>
-  <button class="tile" data-s="Bathroom cleaning"><span>🚿</span><b>Bathroom cleaning</b><small>90 min</small></button>
-  <button class="tile" data-s="Kitchen cleaning"><span>🍳</span><b>Kitchen cleaning</b><small>2 hours</small></button>
-  <button class="tile" data-s="Sofa cleaning"><span>🛋️</span><b>Sofa cleaning</b><small>1 hour</small></button>
-  <button class="tile" data-s="Haircut and facial at home"><span>💇</span><b>Salon at home</b><small>Haircut, facial</small></button>
-  <button class="tile" data-s="AC service"><span>❄️</span><b>AC service</b><small>1 hour</small></button></div>
-  <p class="proto">Prototype: this screen stands in for the app's normal booking page. <a href="#" id="skip">Skip, just chat</a></p></div>
- <div id="slotsv" style="display:none"><button class="back" id="back">← Back</button>
+<div class="book" id="book" style="padding:0">
+ <div id="pick">
+  <div class="hero"><div class="eta">Home services</div><div class="addr">Home · your area</div>
+   <div class="search">🔍 <span>Search for a service</span></div>
+   <button class="gid" id="gid"><span class="bolt">⚡</span><span><b>No slot when you need it?</b><br><small>Tell me by when. I'll plan it in time.</small></span><span class="arrow">›</span></button></div>
+  <div class="grid">
+   <button class="cat" data-s="Full home deep cleaning"><span>🧹</span>Cleaning &amp; Pest Control</button>
+   <button class="cat" data-s="Haircut and facial at home"><span>💆</span>Salon &amp; Spa at home</button>
+   <button class="cat" data-s="AC service"><span>❄️</span>AC &amp; Appliance Repair</button>
+   <button class="cat" data-s="Plumber"><span>🔧</span>Electrician, Plumber &amp; Carpenter</button>
+   <button class="cat" data-s="Bathroom cleaning"><span>🚿</span>Bathroom Cleaning</button>
+   <button class="cat" data-s="Kitchen cleaning"><span>🍳</span>Kitchen Cleaning</button>
+   <button class="cat" data-s="Sofa cleaning"><span>🛋️</span>Sofa &amp; Carpet</button>
+   <button class="cat" data-s="Pest control"><span>🪳</span>Pest Control</button></div>
+  <p class="proto" style="padding:0 16px">Prototype: a mock home screen showing where the feature would sit. Not affiliated with any company.</p>
+ </div>
+ <div id="slotsv" style="display:none;padding:16px"><button class="back" id="back">← Back</button>
   <h2 id="svc"></h2><div class="sub">Today</div>
   <div class="slots"><div class="slot">9:00<s>Full</s></div><div class="slot">10:30<s>Full</s></div><div class="slot">12:00<s>Full</s></div><div class="slot">1:30<s>Full</s></div><div class="slot">3:00<s>Full</s></div><div class="slot">4:30<s>Full</s></div><div class="slot">6:00<s>Full</s></div><div class="slot">7:30<s>Full</s></div></div>
   <div class="rescue"><b>⚡ No slot when you need it?</b><div class="sub">Tell me by when, and I'll find smaller services that still get it done today.</div>
    <div class="chips"><button data-by="in the next 3 hours">In 3 hours</button><button data-by="by 5 pm today">By 5 pm</button><button data-by="by 7 pm today, guests are coming">By 7 pm</button><button data-by="by tonight">Tonight</button></div></div>
   <p class="proto">Prototype: in the real app this card appears when the slot list is full.</p></div>
+ <div class="tabs"><span class="on">🏠<br>Home</span><span>💄<br>Beauty</span><span>🧽<br>Cleaning</span><span>🔧<br>Repairs</span><span>📋<br>Bookings</span></div>
 </div>
 <div class="feed" id="chat" style="display:none">
  <div class="intro">Hi! Take a quick look around your home and jot down what you want done today, and by when.
@@ -142,9 +157,9 @@ $("#template").onclick=()=>{$("#msg").value="Today I need:\n- \n- \nBy (time): \
 $("#msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value.trim())}});
 
 let picked="";
-function openChat(){$("#book").style.display="none";$("#chat").style.display="block";$("#composer").style.display="flex"}
-document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{picked=b.dataset.s;$("#svc").textContent=b.querySelector("b").textContent;$("#pick").style.display="none";$("#slotsv").style.display="block"});
+function openChat(){$("#book").style.display="none";document.querySelector(".tabs").style.display="none";$("#chat").style.display="block";$("#composer").style.display="flex"}
+$("#gid").onclick=()=>openChat();
+document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{picked=b.dataset.s;$("#svc").textContent=b.textContent.trim();$("#pick").style.display="none";$("#slotsv").style.display="block"});
 $("#back").onclick=()=>{$("#slotsv").style.display="none";$("#pick").style.display="block"};
-$("#skip").onclick=e=>{e.preventDefault();openChat()};
 document.querySelectorAll("[data-by]").forEach(b=>b.onclick=()=>{openChat();send(`I wanted ${picked.toLowerCase()} but there's no slot. I need it done ${b.dataset.by}.`)});
 </script></body></html>
