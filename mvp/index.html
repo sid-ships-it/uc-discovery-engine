@@ -125,7 +125,7 @@ function reply(d){
   const ck=r.checks||[], fit=(r.plan||[]).length, sw=(r.plan||[]).filter(p=>p.instead_of).length, miss=(r.missed||[]).filter(m=>!m.covered_by).length;
   const work=`<div class="tip" style="margin:0 0 8px"><b>The app would have said "no slots". Here's what I did instead:</b><br>
    checked ${ck.length} service${ck.length==1?"":"s"} against your deadline · ${fit} fit in time${sw?` · swapped ${sw} that had no slot for smaller ones`:""}${miss?` · ${miss} can't be done in time (earliest time shown)`:""}</div>`;
-  let h=tool+work+(r.note?`<div class="warn" style="margin-bottom:6px">${esc(r.note)}</div>`:"")+`<div class="head">Here's a plan that fits</div><div class="meta">It's ${esc(r.now)} · needed within ${esc(r.deadline_hours)} h · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
+  let h=tool+work+(r.note?`<div class="warn" style="margin-bottom:6px">${esc(r.note)}</div>`:"")+`<div class="head">Here's a plan that fits</div><div class="meta">It's ${esc(r.now)} · needed by ${esc(r.deadline||"")}${r.deadline_hours?` (about ${Math.round(r.deadline_hours)} h)`:""} · ${esc(r.scenario)} (simulated)</div><div id="${id}"></div>`;
   if(r.missed&&r.missed.length) h+=`<div class="label">Couldn't fit in time</div>`+r.missed.map(m=>`<div class="card miss"><div class="ico">${icon(m.service)}</div><div class="body">
     <div class="name">${esc(m.service)}</div><div class="sub">${m.covered_by?`Covered by ${esc(m.covered_by)}. `:""}${m.earliest?`Earliest free ${esc(m.earliest)}, after your deadline.`:"No free slot in the next few days."}</div></div></div>`).join("");
   if(r.next_time) h+=`<div class="tip">💡 <b>Next time:</b> ${esc(r.next_time)}</div>`;

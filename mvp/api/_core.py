@@ -471,7 +471,9 @@ def run_agent(data):
             q = ("Nothing can be finished in that time. Which room or service matters most, "
                  "or could some of it wait until later today or tomorrow?")
             return {"tool": "ask", "reason": "Nothing fits before the deadline", "result": {"question": q}}
-        res = {"note": note, "deadline_hours": dl, "plan": plan, "missed": missed, "checks": checks,
+        by = now + _slots.dt.timedelta(hours=dl)
+        day = "today" if by.date() == now.date() else "tomorrow" if (by.date() - now.date()).days == 1 else f"{by:%a}"
+        res = {"note": note, "deadline_hours": round(dl, 1), "deadline": f"{by:%-I:%M %p} {day}", "plan": plan, "missed": missed, "checks": checks,
                "next_time": str(out.get("next_time") or ""), "simulated": True,
                "now": f"{now:%-I:%M %p}", "scenario": _slots.scenario_label(busy, now)}
     return {"tool": tool, "reason": out.get("reason", ""), "result": res, "ai": _last["provider"]}
