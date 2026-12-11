@@ -54,7 +54,7 @@
    },
    "praise (pro or platform)": {
     "raw_pct": 55.0,
-    "weighted_pct": 87.0
+    "weighted_pct": 86.9
    },
    "reliability (no-show/late/cancel)": {
     "raw_pct": 12.3,
@@ -86,12 +86,12 @@
     "weighted_pct_when_nothing_went_wrong": 0.46
    },
    "expect_warranty_redo": {
-    "uc_items": 365,
+    "uc_items": 366,
     "weighted_pct_all": 0.33,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 668,
+    "uc_items": 669,
     "weighted_pct_all": 1.03,
     "weighted_pct_when_nothing_went_wrong": 0.5
    },
@@ -171,10 +171,10 @@
     "n": 1562
    },
    "2026-12": {
-    "AC": 1.1,
-    "deep/bathroom cleaning": 0.8,
-    "salon": 0.8,
-    "n": 373
+    "AC": 1.2,
+    "deep/bathroom cleaning": 0.7,
+    "salon": 0.7,
+    "n": 412
    }
   }
  }
