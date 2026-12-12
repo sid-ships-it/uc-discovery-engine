@@ -1,7 +1,7 @@
 {
  "I1 first service decides / hop to other app": {
   "uc_items_raw": 204,
-  "uc_play_raw_share_pct": 1.31,
+  "uc_play_raw_share_pct": 1.3,
   "uc_play_weighted_share_pct": 0.24,
   "play_matches_by_star": {
    "1": 188,
