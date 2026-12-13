@@ -35,7 +35,7 @@
     "weighted_pct": 0.1
    },
    "yes": {
-    "raw_pct": 37.3,
+    "raw_pct": 37.2,
     "weighted_pct": 7.9
    }
   },
@@ -45,7 +45,7 @@
     "weighted_pct": 0.0
    },
    "money (overcharge/fees/price)": {
-    "raw_pct": 11.7,
+    "raw_pct": 11.6,
     "weighted_pct": 3.6
    },
    "other": {
@@ -81,18 +81,18 @@
     "weighted_pct_when_nothing_went_wrong": 0.0
    },
    "praise_specific_pro": {
-    "uc_items": 40,
-    "weighted_pct_all": 0.43,
-    "weighted_pct_when_nothing_went_wrong": 0.46
+    "uc_items": 41,
+    "weighted_pct_all": 0.44,
+    "weighted_pct_when_nothing_went_wrong": 0.47
    },
    "expect_warranty_redo": {
-    "uc_items": 366,
+    "uc_items": 368,
     "weighted_pct_all": 0.33,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 669,
-    "weighted_pct_all": 1.03,
+    "uc_items": 670,
+    "weighted_pct_all": 1.02,
     "weighted_pct_when_nothing_went_wrong": 0.5
    },
    "trigger_season_festival": {
@@ -116,7 +116,7 @@
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "turned_society": {
-    "uc_items": 21,
+    "uc_items": 22,
     "weighted_pct_all": 0.02,
     "weighted_pct_when_nothing_went_wrong": 0.01
    }
@@ -171,10 +171,10 @@
     "n": 1562
    },
    "2026-12": {
-    "AC": 1.1,
-    "deep/bathroom cleaning": 0.7,
-    "salon": 0.7,
-    "n": 443
+    "AC": 1.0,
+    "deep/bathroom cleaning": 0.6,
+    "salon": 0.8,
+    "n": 495
    }
   }
  }

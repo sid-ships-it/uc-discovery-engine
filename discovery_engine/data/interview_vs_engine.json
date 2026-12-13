@@ -1,17 +1,17 @@
 {
  "I1 first service decides / hop to other app": {
-  "uc_items_raw": 204,
-  "uc_play_raw_share_pct": 1.3,
+  "uc_items_raw": 205,
+  "uc_play_raw_share_pct": 1.31,
   "uc_play_weighted_share_pct": 0.24,
   "play_matches_by_star": {
-   "1": 188,
+   "1": 189,
    "2": 18,
    "3": 7,
    "4": 3,
    "5": 10
   },
-  "share_of_play_matches_4_5_star_pct": 5.8,
-  "need_talk_items": 145,
+  "share_of_play_matches_4_5_star_pct": 5.7,
+  "need_talk_items": 148,
   "switcher_items": 16,
   "quotes": [
    {
@@ -78,14 +78,14 @@
   "uc_play_raw_share_pct": 1.48,
   "uc_play_weighted_share_pct": 0.19,
   "play_matches_by_star": {
-   "1": 211,
+   "1": 212,
    "2": 28,
    "3": 9,
    "4": 7,
    "5": 1
   },
   "share_of_play_matches_4_5_star_pct": 3.1,
-  "need_talk_items": 139,
+  "need_talk_items": 140,
   "switcher_items": 6,
   "quotes": [
    {
@@ -148,11 +148,11 @@
   ]
  },
  "I5 repair made worse / unit damaged": {
-  "uc_items_raw": 221,
+  "uc_items_raw": 222,
   "uc_play_raw_share_pct": 1.14,
   "uc_play_weighted_share_pct": 0.15,
   "play_matches_by_star": {
-   "1": 180,
+   "1": 181,
    "2": 7,
    "3": 4,
    "4": 3,
