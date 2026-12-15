@@ -27,7 +27,7 @@
  "results": {
   "went_wrong": {
    "no": {
-    "raw_pct": 62.6,
+    "raw_pct": 62.5,
     "weighted_pct": 92.0
    },
    "unclear": {
@@ -86,7 +86,7 @@
     "weighted_pct_when_nothing_went_wrong": 0.46
    },
    "expect_warranty_redo": {
-    "uc_items": 368,
+    "uc_items": 369,
     "weighted_pct_all": 0.33,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
@@ -172,9 +172,9 @@
    },
    "2026-12": {
     "AC": 0.9,
-    "deep/bathroom cleaning": 0.5,
+    "deep/bathroom cleaning": 0.9,
     "salon": 0.9,
-    "n": 551
+    "n": 582
    }
   }
  }
