@@ -92,7 +92,7 @@
    },
    "trigger_breakdown": {
     "uc_items": 672,
-    "weighted_pct_all": 1.02,
+    "weighted_pct_all": 1.01,
     "weighted_pct_when_nothing_went_wrong": 0.49
    },
    "trigger_season_festival": {
@@ -172,9 +172,9 @@
    },
    "2026-12": {
     "AC": 0.8,
-    "deep/bathroom cleaning": 0.8,
+    "deep/bathroom cleaning": 0.9,
     "salon": 0.8,
-    "n": 623
+    "n": 646
    }
   }
  }
