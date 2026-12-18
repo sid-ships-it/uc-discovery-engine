@@ -1,7 +1,7 @@
 {
  "I1 first service decides / hop to other app": {
   "uc_items_raw": 207,
-  "uc_play_raw_share_pct": 1.31,
+  "uc_play_raw_share_pct": 1.3,
   "uc_play_weighted_share_pct": 0.23,
   "play_matches_by_star": {
    "1": 191,
@@ -11,7 +11,7 @@
    "5": 10
   },
   "share_of_play_matches_4_5_star_pct": 5.7,
-  "need_talk_items": 153,
+  "need_talk_items": 154,
   "switcher_items": 16,
   "quotes": [
    {
@@ -38,7 +38,7 @@
  },
  "I2 pro offers direct contact / go direct": {
   "uc_items_raw": 46,
-  "uc_play_raw_share_pct": 0.25,
+  "uc_play_raw_share_pct": 0.24,
   "uc_play_weighted_share_pct": 0.05,
   "play_matches_by_star": {
    "1": 30,
@@ -148,11 +148,11 @@
   ]
  },
  "I5 repair made worse / unit damaged": {
-  "uc_items_raw": 222,
+  "uc_items_raw": 223,
   "uc_play_raw_share_pct": 1.13,
   "uc_play_weighted_share_pct": 0.15,
   "play_matches_by_star": {
-   "1": 181,
+   "1": 182,
    "2": 7,
    "3": 4,
    "4": 3,
