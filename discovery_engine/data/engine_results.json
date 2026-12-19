@@ -27,7 +27,7 @@
  "results": {
   "went_wrong": {
    "no": {
-    "raw_pct": 62.6,
+    "raw_pct": 62.7,
     "weighted_pct": 92.0
    },
    "unclear": {
@@ -53,7 +53,7 @@
     "weighted_pct": 4.7
    },
    "praise (pro or platform)": {
-    "raw_pct": 55.1,
+    "raw_pct": 55.2,
     "weighted_pct": 87.0
    },
    "reliability (no-show/late/cancel)": {
@@ -116,7 +116,7 @@
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "turned_society": {
-    "uc_items": 22,
+    "uc_items": 23,
     "weighted_pct_all": 0.02,
     "weighted_pct_when_nothing_went_wrong": 0.01
    }
@@ -174,7 +174,7 @@
     "AC": 0.7,
     "deep/bathroom cleaning": 0.9,
     "salon": 0.7,
-    "n": 669
+    "n": 692
    }
   }
  }

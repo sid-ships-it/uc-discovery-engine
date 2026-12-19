@@ -1,22 +1,22 @@
 {
  "n": {
-  "uc_customer": 16924,
-  "uc_play": 16590
+  "uc_customer": 16947,
+  "uc_play": 16613
  },
  "themes": [
   {
    "theme": "Support / chatbot",
    "uc_items": 1571,
-   "raw_pct": 8.97,
+   "raw_pct": 8.96,
    "weighted_pct": 1.56,
    "pct_matches_4_5_star": 5.6
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 435,
+   "uc_items": 436,
    "raw_pct": 2.56,
-   "weighted_pct": 1.0,
-   "pct_matches_4_5_star": 19.3
+   "weighted_pct": 1.01,
+   "pct_matches_4_5_star": 19.5
   },
   {
    "theme": "Praise for a named/specific pro",
@@ -35,14 +35,14 @@
   {
    "theme": "Refund / cancellation fee",
    "uc_items": 676,
-   "raw_pct": 3.8,
+   "raw_pct": 3.79,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.7
   },
   {
    "theme": "Pro behaviour (rude/unprofessional)",
    "uc_items": 485,
-   "raw_pct": 2.71,
+   "raw_pct": 2.7,
    "weighted_pct": 0.48,
    "pct_matches_4_5_star": 6.0
   },
@@ -69,15 +69,15 @@
   },
   {
    "theme": "Safety / trust in the home",
-   "uc_items": 152,
+   "uc_items": 153,
    "raw_pct": 0.78,
    "weighted_pct": 0.26,
-   "pct_matches_4_5_star": 15.5
+   "pct_matches_4_5_star": 15.4
   },
   {
    "theme": "Poor or incomplete work",
-   "uc_items": 284,
-   "raw_pct": 1.62,
+   "uc_items": 285,
+   "raw_pct": 1.63,
    "weighted_pct": 0.17,
    "pct_matches_4_5_star": 1.5
   },
@@ -114,7 +114,7 @@
    "where": "Society / WhatsApp / building group",
    "need_talk": 94,
    "competitor_reviews_mentioning_uc": 2,
-   "uc_customers": 29
+   "uc_customers": 31
   },
   {
    "where": "Friends / family / neighbours",
@@ -124,7 +124,7 @@
   },
   {
    "where": "Another app",
-   "need_talk": 387,
+   "need_talk": 388,
    "competitor_reviews_mentioning_uc": 18,
    "uc_customers": 155
   },
@@ -160,10 +160,10 @@
    "Recurring / regular use": 4.9
   },
   "cleaning": {
-   "items": 1189,
+   "items": 1190,
    "No-show / late / pro cancelled": 8.2,
    "Poor or incomplete work": 6.0,
-   "Damage during service": 7.7,
+   "Damage during service": 7.6,
    "Overcharging / upsell / parts": 2.5,
    "Support / chatbot": 12.1,
    "Refund / cancellation fee": 7.4,
@@ -194,12 +194,12 @@
    "Recurring / regular use": 0.9
   },
   "appliance repair": {
-   "items": 680,
+   "items": 681,
    "No-show / late / pro cancelled": 8.4,
    "Poor or incomplete work": 3.2,
    "Damage during service": 8.7,
    "Overcharging / upsell / parts": 6.0,
-   "Support / chatbot": 28.1,
+   "Support / chatbot": 28.0,
    "Refund / cancellation fee": 6.2,
    "Pro behaviour (rude/unprofessional)": 5.9,
    "Safety / trust in the home": 2.6,
