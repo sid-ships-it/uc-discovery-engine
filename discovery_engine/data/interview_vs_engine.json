@@ -11,7 +11,7 @@
    "5": 10
   },
   "share_of_play_matches_4_5_star_pct": 5.7,
-  "need_talk_items": 155,
+  "need_talk_items": 157,
   "switcher_items": 16,
   "quotes": [
    {
@@ -85,7 +85,7 @@
    "5": 1
   },
   "share_of_play_matches_4_5_star_pct": 3.1,
-  "need_talk_items": 142,
+  "need_talk_items": 143,
   "switcher_items": 6,
   "quotes": [
    {
@@ -111,18 +111,18 @@
   ]
  },
  "I4 different pro each time / want the same pro": {
-  "uc_items_raw": 71,
+  "uc_items_raw": 72,
   "uc_play_raw_share_pct": 0.47,
   "uc_play_weighted_share_pct": 0.1,
   "play_matches_by_star": {
-   "1": 62,
+   "1": 63,
    "2": 9,
    "3": 5,
    "4": 1,
    "5": 5
   },
-  "share_of_play_matches_4_5_star_pct": 7.3,
-  "need_talk_items": 34,
+  "share_of_play_matches_4_5_star_pct": 7.2,
+  "need_talk_items": 35,
   "switcher_items": 0,
   "quotes": [
    {
@@ -159,7 +159,7 @@
    "5": 3
   },
   "share_of_play_matches_4_5_star_pct": 3.0,
-  "need_talk_items": 66,
+  "need_talk_items": 67,
   "switcher_items": 0,
   "quotes": [
    {

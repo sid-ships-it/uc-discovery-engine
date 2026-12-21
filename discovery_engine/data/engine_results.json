@@ -71,7 +71,7 @@
   },
   "signals": {
    "wants_same_pro": {
-    "uc_items": 70,
+    "uc_items": 71,
     "weighted_pct_all": 0.09,
     "weighted_pct_when_nothing_went_wrong": 0.03
    },
@@ -172,9 +172,9 @@
    },
    "2026-12": {
     "AC": 0.8,
-    "deep/bathroom cleaning": 1.1,
-    "salon": 0.7,
-    "n": 729
+    "deep/bathroom cleaning": 1.0,
+    "salon": 0.8,
+    "n": 765
    }
   }
  }
