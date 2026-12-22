@@ -11,7 +11,7 @@
    "5": 10
   },
   "share_of_play_matches_4_5_star_pct": 5.7,
-  "need_talk_items": 157,
+  "need_talk_items": 159,
   "switcher_items": 16,
   "quotes": [
    {
@@ -48,7 +48,7 @@
    "5": 2
   },
   "share_of_play_matches_4_5_star_pct": 7.0,
-  "need_talk_items": 16,
+  "need_talk_items": 17,
   "switcher_items": 1,
   "quotes": [
    {
@@ -75,7 +75,7 @@
  },
  "I3 no-show / pro busy with another booking": {
   "uc_items_raw": 218,
-  "uc_play_raw_share_pct": 1.47,
+  "uc_play_raw_share_pct": 1.46,
   "uc_play_weighted_share_pct": 0.19,
   "play_matches_by_star": {
    "1": 213,

@@ -1,27 +1,27 @@
 {
  "n": {
-  "uc_customer": 17020,
-  "uc_play": 16686
+  "uc_customer": 17043,
+  "uc_play": 16709
  },
  "themes": [
   {
    "theme": "Support / chatbot",
-   "uc_items": 1576,
-   "raw_pct": 8.95,
+   "uc_items": 1577,
+   "raw_pct": 8.94,
    "weighted_pct": 1.56,
    "pct_matches_4_5_star": 5.7
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 438,
+   "uc_items": 439,
    "raw_pct": 2.57,
    "weighted_pct": 1.03,
-   "pct_matches_4_5_star": 19.9
+   "pct_matches_4_5_star": 19.8
   },
   {
    "theme": "Praise for a named/specific pro",
    "uc_items": 86,
-   "raw_pct": 0.52,
+   "raw_pct": 0.51,
    "weighted_pct": 0.87,
    "pct_matches_4_5_star": 96.5
   },
@@ -56,23 +56,23 @@
   {
    "theme": "Overcharging / upsell / parts",
    "uc_items": 312,
-   "raw_pct": 1.79,
+   "raw_pct": 1.78,
    "weighted_pct": 0.35,
    "pct_matches_4_5_star": 7.0
   },
   {
    "theme": "Damage during service",
-   "uc_items": 319,
-   "raw_pct": 1.67,
+   "uc_items": 320,
+   "raw_pct": 1.68,
    "weighted_pct": 0.32,
    "pct_matches_4_5_star": 6.8
   },
   {
    "theme": "Safety / trust in the home",
-   "uc_items": 153,
+   "uc_items": 154,
    "raw_pct": 0.78,
    "weighted_pct": 0.26,
-   "pct_matches_4_5_star": 15.4
+   "pct_matches_4_5_star": 15.3
   },
   {
    "theme": "Poor or incomplete work",
@@ -112,7 +112,7 @@
   },
   {
    "where": "Society / WhatsApp / building group",
-   "need_talk": 95,
+   "need_talk": 98,
    "competitor_reviews_mentioning_uc": 2,
    "uc_customers": 31
   },
@@ -143,12 +143,12 @@
  ],
  "by_category_pct_of_items": {
   "salon/beauty": {
-   "items": 329,
-   "No-show / late / pro cancelled": 12.2,
+   "items": 330,
+   "No-show / late / pro cancelled": 12.1,
    "Poor or incomplete work": 3.6,
    "Damage during service": 1.2,
    "Overcharging / upsell / parts": 1.2,
-   "Support / chatbot": 11.9,
+   "Support / chatbot": 11.8,
    "Refund / cancellation fee": 7.6,
    "Pro behaviour (rude/unprofessional)": 9.1,
    "Safety / trust in the home": 1.8,
@@ -157,13 +157,13 @@
    "Same pro / continuity": 2.4,
    "Go direct to the pro": 0.0,
    "Praise for a named/specific pro": 2.1,
-   "Recurring / regular use": 4.9
+   "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1195,
+   "items": 1198,
    "No-show / late / pro cancelled": 8.2,
    "Poor or incomplete work": 5.9,
-   "Damage during service": 7.7,
+   "Damage during service": 7.8,
    "Overcharging / upsell / parts": 2.5,
    "Support / chatbot": 12.2,
    "Refund / cancellation fee": 7.4,
@@ -174,13 +174,13 @@
    "Same pro / continuity": 0.8,
    "Go direct to the pro": 0.2,
    "Praise for a named/specific pro": 1.5,
-   "Recurring / regular use": 4.4
+   "Recurring / regular use": 4.3
   },
   "AC": {
-   "items": 805,
+   "items": 806,
    "No-show / late / pro cancelled": 8.2,
    "Poor or incomplete work": 5.1,
-   "Damage during service": 9.2,
+   "Damage during service": 9.3,
    "Overcharging / upsell / parts": 12.5,
    "Support / chatbot": 16.6,
    "Refund / cancellation fee": 8.7,
@@ -211,14 +211,14 @@
    "Recurring / regular use": 1.7
   },
   "plumber/electrician/carpenter": {
-   "items": 344,
-   "No-show / late / pro cancelled": 7.6,
-   "Poor or incomplete work": 4.4,
-   "Damage during service": 7.3,
+   "items": 345,
+   "No-show / late / pro cancelled": 7.5,
+   "Poor or incomplete work": 4.3,
+   "Damage during service": 7.2,
    "Overcharging / upsell / parts": 5.5,
    "Support / chatbot": 12.2,
    "Refund / cancellation fee": 11.9,
-   "Pro behaviour (rude/unprofessional)": 7.3,
+   "Pro behaviour (rude/unprofessional)": 7.2,
    "Safety / trust in the home": 2.0,
    "Pro skill / training": 4.1,
    "Price / expensive": 3.8,

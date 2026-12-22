@@ -1,7 +1,7 @@
 {
  "loaded_by_source": {
-  "play_store": 17820,
-  "competitor_play": 27639,
+  "play_store": 17843,
+  "competitor_play": 28318,
   "reddit": 1136,
   "trustpilot": 216,
   "unknown_pending": 2,
@@ -41,27 +41,27 @@
    "1": 0.082,
    "2": 0.069,
    "3": 0.189,
-   "4": 1.548,
+   "4": 1.547,
    "5": 1.834
   },
   "meaning": "weight<1 means that star is over-represented in our sample, so each review counts for less"
  },
  "corpus_by_voice": {
-  "uc_customer": 17020,
+  "uc_customer": 17043,
   "out_of_scope_instahelp": 1023,
-  "need_talk": 27967,
+  "need_talk": 28646,
   "switcher_signal": 126,
   "out_of_scope_off_topic": 379,
   "company": 520
  },
  "corpus_by_source": {
-  "play_store": 17664,
-  "competitor_play": 27497,
+  "play_store": 17687,
+  "competitor_play": 28176,
   "reddit": 1121,
   "trustpilot": 216,
   "unknown_pending": 2,
   "linkedin": 15,
   "investor_doc": 520
  },
- "total": 47035
+ "total": 47737
 }
