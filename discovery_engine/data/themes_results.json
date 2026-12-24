@@ -1,22 +1,22 @@
 {
  "n": {
-  "uc_customer": 17060,
-  "uc_play": 16726
+  "uc_customer": 17096,
+  "uc_play": 16762
  },
  "themes": [
   {
    "theme": "Support / chatbot",
    "uc_items": 1578,
-   "raw_pct": 8.94,
-   "weighted_pct": 1.56,
+   "raw_pct": 8.92,
+   "weighted_pct": 1.55,
    "pct_matches_4_5_star": 5.7
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 440,
+   "uc_items": 441,
    "raw_pct": 2.57,
-   "weighted_pct": 1.03,
-   "pct_matches_4_5_star": 19.8
+   "weighted_pct": 1.02,
+   "pct_matches_4_5_star": 19.7
   },
   {
    "theme": "Praise for a named/specific pro",
@@ -27,21 +27,21 @@
   },
   {
    "theme": "No-show / late / pro cancelled",
-   "uc_items": 696,
+   "uc_items": 697,
    "raw_pct": 3.9,
    "weighted_pct": 0.67,
    "pct_matches_4_5_star": 5.8
   },
   {
    "theme": "Refund / cancellation fee",
-   "uc_items": 679,
-   "raw_pct": 3.78,
+   "uc_items": 681,
+   "raw_pct": 3.79,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.6
   },
   {
    "theme": "Pro behaviour (rude/unprofessional)",
-   "uc_items": 489,
+   "uc_items": 490,
    "raw_pct": 2.71,
    "weighted_pct": 0.49,
    "pct_matches_4_5_star": 6.2
@@ -76,7 +76,7 @@
   },
   {
    "theme": "Poor or incomplete work",
-   "uc_items": 286,
+   "uc_items": 287,
    "raw_pct": 1.62,
    "weighted_pct": 0.17,
    "pct_matches_4_5_star": 1.5
@@ -90,7 +90,7 @@
   },
   {
    "theme": "Pro skill / training",
-   "uc_items": 111,
+   "uc_items": 112,
    "raw_pct": 0.62,
    "weighted_pct": 0.08,
    "pct_matches_4_5_star": 2.9
@@ -112,7 +112,7 @@
   },
   {
    "where": "Society / WhatsApp / building group",
-   "need_talk": 100,
+   "need_talk": 101,
    "competitor_reviews_mentioning_uc": 2,
    "uc_customers": 31
   },
@@ -120,13 +120,13 @@
    "where": "Friends / family / neighbours",
    "need_talk": 53,
    "competitor_reviews_mentioning_uc": 1,
-   "uc_customers": 3
+   "uc_customers": 4
   },
   {
    "where": "Another app",
-   "need_talk": 389,
+   "need_talk": 392,
    "competitor_reviews_mentioning_uc": 18,
-   "uc_customers": 155
+   "uc_customers": 156
   },
   {
    "where": "Brand's own service centre",
@@ -143,14 +143,14 @@
  ],
  "by_category_pct_of_items": {
   "salon/beauty": {
-   "items": 330,
+   "items": 331,
    "No-show / late / pro cancelled": 12.1,
-   "Poor or incomplete work": 3.6,
+   "Poor or incomplete work": 3.9,
    "Damage during service": 1.2,
    "Overcharging / upsell / parts": 1.2,
    "Support / chatbot": 11.8,
    "Refund / cancellation fee": 7.6,
-   "Pro behaviour (rude/unprofessional)": 9.1,
+   "Pro behaviour (rude/unprofessional)": 9.4,
    "Safety / trust in the home": 1.8,
    "Pro skill / training": 1.5,
    "Price / expensive": 3.3,
@@ -160,17 +160,17 @@
    "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1199,
+   "items": 1201,
    "No-show / late / pro cancelled": 8.2,
    "Poor or incomplete work": 5.9,
-   "Damage during service": 7.8,
+   "Damage during service": 7.7,
    "Overcharging / upsell / parts": 2.5,
    "Support / chatbot": 12.2,
-   "Refund / cancellation fee": 7.4,
+   "Refund / cancellation fee": 7.5,
    "Pro behaviour (rude/unprofessional)": 6.4,
    "Safety / trust in the home": 2.1,
    "Pro skill / training": 1.4,
-   "Price / expensive": 2.8,
+   "Price / expensive": 2.7,
    "Same pro / continuity": 0.8,
    "Go direct to the pro": 0.2,
    "Praise for a named/specific pro": 1.5,

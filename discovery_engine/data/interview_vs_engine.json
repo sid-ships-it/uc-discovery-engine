@@ -11,7 +11,7 @@
    "5": 10
   },
   "share_of_play_matches_4_5_star_pct": 5.7,
-  "need_talk_items": 159,
+  "need_talk_items": 161,
   "switcher_items": 16,
   "quotes": [
    {
@@ -122,7 +122,7 @@
    "5": 5
   },
   "share_of_play_matches_4_5_star_pct": 7.2,
-  "need_talk_items": 35,
+  "need_talk_items": 38,
   "switcher_items": 0,
   "quotes": [
    {
@@ -149,7 +149,7 @@
  },
  "I5 repair made worse / unit damaged": {
   "uc_items_raw": 225,
-  "uc_play_raw_share_pct": 1.14,
+  "uc_play_raw_share_pct": 1.13,
   "uc_play_weighted_share_pct": 0.15,
   "play_matches_by_star": {
    "1": 184,
