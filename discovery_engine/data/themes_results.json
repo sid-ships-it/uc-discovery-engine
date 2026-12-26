@@ -1,13 +1,13 @@
 {
  "n": {
-  "uc_customer": 17120,
-  "uc_play": 16786
+  "uc_customer": 17147,
+  "uc_play": 16813
  },
  "themes": [
   {
    "theme": "Support / chatbot",
    "uc_items": 1581,
-   "raw_pct": 8.92,
+   "raw_pct": 8.91,
    "weighted_pct": 1.55,
    "pct_matches_4_5_star": 5.7
   },
@@ -28,13 +28,13 @@
   {
    "theme": "No-show / late / pro cancelled",
    "uc_items": 697,
-   "raw_pct": 3.9,
+   "raw_pct": 3.89,
    "weighted_pct": 0.67,
    "pct_matches_4_5_star": 5.8
   },
   {
    "theme": "Refund / cancellation fee",
-   "uc_items": 682,
+   "uc_items": 683,
    "raw_pct": 3.79,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.6
@@ -49,7 +49,7 @@
   {
    "theme": "Recurring / regular use",
    "uc_items": 191,
-   "raw_pct": 1.04,
+   "raw_pct": 1.03,
    "weighted_pct": 0.49,
    "pct_matches_4_5_star": 23.0
   },
@@ -62,10 +62,10 @@
   },
   {
    "theme": "Damage during service",
-   "uc_items": 321,
-   "raw_pct": 1.67,
+   "uc_items": 323,
+   "raw_pct": 1.68,
    "weighted_pct": 0.32,
-   "pct_matches_4_5_star": 6.8
+   "pct_matches_4_5_star": 6.7
   },
   {
    "theme": "Safety / trust in the home",
@@ -108,7 +108,7 @@
    "where": "Local person / local technician",
    "need_talk": 24,
    "competitor_reviews_mentioning_uc": 1,
-   "uc_customers": 73
+   "uc_customers": 74
   },
   {
    "where": "Society / WhatsApp / building group",
@@ -124,7 +124,7 @@
   },
   {
    "where": "Another app",
-   "need_talk": 393,
+   "need_talk": 395,
    "competitor_reviews_mentioning_uc": 18,
    "uc_customers": 156
   },
@@ -160,10 +160,10 @@
    "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1203,
+   "items": 1204,
    "No-show / late / pro cancelled": 8.1,
    "Poor or incomplete work": 5.9,
-   "Damage during service": 7.7,
+   "Damage during service": 7.8,
    "Overcharging / upsell / parts": 2.5,
    "Support / chatbot": 12.1,
    "Refund / cancellation fee": 7.5,
@@ -211,7 +211,7 @@
    "Recurring / regular use": 1.7
   },
   "plumber/electrician/carpenter": {
-   "items": 347,
+   "items": 348,
    "No-show / late / pro cancelled": 7.5,
    "Poor or incomplete work": 4.3,
    "Damage during service": 7.2,

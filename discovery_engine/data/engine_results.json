@@ -46,7 +46,7 @@
    },
    "money (overcharge/fees/price)": {
     "raw_pct": 11.5,
-    "weighted_pct": 3.5
+    "weighted_pct": 3.6
    },
    "other": {
     "raw_pct": 8.4,
@@ -111,8 +111,8 @@
     "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "turned_local": {
-    "uc_items": 68,
-    "weighted_pct_all": 0.07,
+    "uc_items": 69,
+    "weighted_pct_all": 0.08,
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "turned_society": {
@@ -172,9 +172,9 @@
    },
    "2026-12": {
     "AC": 1.0,
-    "deep/bathroom cleaning": 0.9,
+    "deep/bathroom cleaning": 1.0,
     "salon": 0.9,
-    "n": 865
+    "n": 892
    }
   }
  }
