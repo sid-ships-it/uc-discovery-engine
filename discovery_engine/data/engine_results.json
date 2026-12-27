@@ -53,7 +53,7 @@
     "weighted_pct": 4.7
    },
    "praise (pro or platform)": {
-    "raw_pct": 55.2,
+    "raw_pct": 55.3,
     "weighted_pct": 87.0
    },
    "reliability (no-show/late/cancel)": {
@@ -71,7 +71,7 @@
   },
   "signals": {
    "wants_same_pro": {
-    "uc_items": 71,
+    "uc_items": 72,
     "weighted_pct_all": 0.09,
     "weighted_pct_when_nothing_went_wrong": 0.03
    },
@@ -98,7 +98,7 @@
    "trigger_season_festival": {
     "uc_items": 35,
     "weighted_pct_all": 0.06,
-    "weighted_pct_when_nothing_went_wrong": 0.03
+    "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "trigger_guests_event": {
     "uc_items": 39,
@@ -172,9 +172,9 @@
    },
    "2026-12": {
     "AC": 1.0,
-    "deep/bathroom cleaning": 1.0,
+    "deep/bathroom cleaning": 1.1,
     "salon": 0.9,
-    "n": 892
+    "n": 917
    }
   }
  }

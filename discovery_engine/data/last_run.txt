@@ -1,11 +1,11 @@
-Last run 2026-12-26 10:37
+Last run 2026-12-27 10:46
 collect_weekly.py            ok  0s
-collect_weekly_competitors.py ok  4s
-collect_weekly_reddit.py     ok  314s
+collect_weekly_competitors.py ok  6s
+collect_weekly_reddit.py     ok  324s
 build_corpus.py              ok  1s
-themes.py                    ok  6s
-classify.py                  ok  28s
-test_interview_findings.py   ok  67s
-score_golden.py              ok  2s
-score_golden.py              ok  2s
+themes.py                    ok  4s
+classify.py                  ok  22s
+test_interview_findings.py   ok  44s
+score_golden.py              ok  1s
+score_golden.py              ok  1s
 build_dashboard.py           ok  0s

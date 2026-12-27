@@ -1,19 +1,19 @@
 {
  "n": {
-  "uc_customer": 17147,
-  "uc_play": 16813
+  "uc_customer": 17172,
+  "uc_play": 16838
  },
  "themes": [
   {
    "theme": "Support / chatbot",
-   "uc_items": 1581,
-   "raw_pct": 8.91,
+   "uc_items": 1582,
+   "raw_pct": 8.9,
    "weighted_pct": 1.55,
    "pct_matches_4_5_star": 5.7
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 443,
+   "uc_items": 444,
    "raw_pct": 2.58,
    "weighted_pct": 1.02,
    "pct_matches_4_5_star": 19.6
@@ -22,20 +22,20 @@
    "theme": "Praise for a named/specific pro",
    "uc_items": 86,
    "raw_pct": 0.51,
-   "weighted_pct": 0.87,
+   "weighted_pct": 0.86,
    "pct_matches_4_5_star": 96.5
   },
   {
    "theme": "No-show / late / pro cancelled",
-   "uc_items": 697,
+   "uc_items": 698,
    "raw_pct": 3.89,
    "weighted_pct": 0.67,
    "pct_matches_4_5_star": 5.8
   },
   {
    "theme": "Refund / cancellation fee",
-   "uc_items": 683,
-   "raw_pct": 3.79,
+   "uc_items": 687,
+   "raw_pct": 3.81,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.6
   },
@@ -70,23 +70,23 @@
   {
    "theme": "Safety / trust in the home",
    "uc_items": 155,
-   "raw_pct": 0.79,
+   "raw_pct": 0.78,
    "weighted_pct": 0.26,
    "pct_matches_4_5_star": 15.2
   },
   {
    "theme": "Poor or incomplete work",
-   "uc_items": 287,
+   "uc_items": 288,
    "raw_pct": 1.62,
    "weighted_pct": 0.17,
    "pct_matches_4_5_star": 1.5
   },
   {
    "theme": "Same pro / continuity",
-   "uc_items": 71,
+   "uc_items": 72,
    "raw_pct": 0.39,
    "weighted_pct": 0.09,
-   "pct_matches_4_5_star": 9.2
+   "pct_matches_4_5_star": 9.1
   },
   {
    "theme": "Pro skill / training",
@@ -130,7 +130,7 @@
   },
   {
    "where": "Brand's own service centre",
-   "need_talk": 37,
+   "need_talk": 38,
    "competitor_reviews_mentioning_uc": 0,
    "uc_customers": 28
   },
@@ -160,7 +160,7 @@
    "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1204,
+   "items": 1205,
    "No-show / late / pro cancelled": 8.1,
    "Poor or incomplete work": 5.9,
    "Damage during service": 7.8,
@@ -194,30 +194,30 @@
    "Recurring / regular use": 0.9
   },
   "appliance repair": {
-   "items": 690,
-   "No-show / late / pro cancelled": 8.3,
+   "items": 692,
+   "No-show / late / pro cancelled": 8.2,
    "Poor or incomplete work": 3.2,
    "Damage during service": 8.8,
    "Overcharging / upsell / parts": 6.1,
-   "Support / chatbot": 28.0,
-   "Refund / cancellation fee": 6.2,
+   "Support / chatbot": 27.9,
+   "Refund / cancellation fee": 6.4,
    "Pro behaviour (rude/unprofessional)": 5.9,
    "Safety / trust in the home": 2.6,
    "Pro skill / training": 1.9,
    "Price / expensive": 2.2,
-   "Same pro / continuity": 1.4,
+   "Same pro / continuity": 1.6,
    "Go direct to the pro": 0.0,
    "Praise for a named/specific pro": 0.4,
    "Recurring / regular use": 1.7
   },
   "plumber/electrician/carpenter": {
-   "items": 348,
-   "No-show / late / pro cancelled": 7.5,
+   "items": 349,
+   "No-show / late / pro cancelled": 7.4,
    "Poor or incomplete work": 4.3,
    "Damage during service": 7.2,
-   "Overcharging / upsell / parts": 5.5,
-   "Support / chatbot": 12.4,
-   "Refund / cancellation fee": 11.8,
+   "Overcharging / upsell / parts": 5.4,
+   "Support / chatbot": 12.3,
+   "Refund / cancellation fee": 12.0,
    "Pro behaviour (rude/unprofessional)": 7.2,
    "Safety / trust in the home": 2.0,
    "Pro skill / training": 4.0,
@@ -228,21 +228,21 @@
    "Recurring / regular use": 2.0
   },
   "InstaHelp/maid": {
-   "items": 145,
-   "No-show / late / pro cancelled": 11.7,
-   "Poor or incomplete work": 1.4,
+   "items": 146,
+   "No-show / late / pro cancelled": 11.6,
+   "Poor or incomplete work": 2.1,
    "Damage during service": 2.1,
    "Overcharging / upsell / parts": 4.1,
-   "Support / chatbot": 8.3,
-   "Refund / cancellation fee": 8.3,
-   "Pro behaviour (rude/unprofessional)": 6.9,
+   "Support / chatbot": 8.2,
+   "Refund / cancellation fee": 8.9,
+   "Pro behaviour (rude/unprofessional)": 6.8,
    "Safety / trust in the home": 4.8,
    "Pro skill / training": 3.4,
-   "Price / expensive": 2.1,
-   "Same pro / continuity": 2.8,
+   "Price / expensive": 2.7,
+   "Same pro / continuity": 2.7,
    "Go direct to the pro": 0.0,
    "Praise for a named/specific pro": 0.7,
-   "Recurring / regular use": 8.3
+   "Recurring / regular use": 8.2
   }
  }
 }
