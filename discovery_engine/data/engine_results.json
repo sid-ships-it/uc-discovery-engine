@@ -46,11 +46,11 @@
    },
    "money (overcharge/fees/price)": {
     "raw_pct": 11.5,
-    "weighted_pct": 3.6
+    "weighted_pct": 3.5
    },
    "other": {
     "raw_pct": 8.4,
-    "weighted_pct": 4.7
+    "weighted_pct": 4.6
    },
    "praise (pro or platform)": {
     "raw_pct": 55.3,
@@ -86,12 +86,12 @@
     "weighted_pct_when_nothing_went_wrong": 0.45
    },
    "expect_warranty_redo": {
-    "uc_items": 371,
+    "uc_items": 372,
     "weighted_pct_all": 0.32,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 678,
+    "uc_items": 679,
     "weighted_pct_all": 1.0,
     "weighted_pct_when_nothing_went_wrong": 0.48
    },
@@ -112,7 +112,7 @@
    },
    "turned_local": {
     "uc_items": 69,
-    "weighted_pct_all": 0.08,
+    "weighted_pct_all": 0.07,
     "weighted_pct_when_nothing_went_wrong": 0.04
    },
    "turned_society": {
@@ -171,10 +171,10 @@
     "n": 1562
    },
    "2026-12": {
-    "AC": 1.0,
-    "deep/bathroom cleaning": 1.1,
-    "salon": 0.9,
-    "n": 917
+    "AC": 0.9,
+    "deep/bathroom cleaning": 1.2,
+    "salon": 0.8,
+    "n": 953
    }
   }
  }
