@@ -1,7 +1,7 @@
 {
  "loaded_by_source": {
-  "play_store": 18017,
-  "competitor_play": 32168,
+  "play_store": 18054,
+  "competitor_play": 32803,
   "reddit": 1136,
   "trustpilot": 216,
   "unknown_pending": 2,
@@ -13,13 +13,13 @@
   "reddit: research-recruitment thread": 4,
   "manual: superseded by full Trustpilot set": 14,
   "manual: platform AI summary (not customer voice)": 6,
-  "empty text": 315,
+  "empty text": 320,
   "duplicate text (play_store)": 4,
   "duplicate text (reddit)": 15,
   "duplicate text (investor_doc)": 12
  },
  "moved_out_of_scope": {
-  "InstaHelp (excluded from the metric)": 1028,
+  "InstaHelp (excluded from the metric)": 1030,
   "Reddit not about home services": 379
  },
  "negativity_bias": {
@@ -39,29 +39,29 @@
   },
   "weight_per_star": {
    "1": 0.082,
-   "2": 0.069,
+   "2": 0.07,
    "3": 0.19,
    "4": 1.552,
-   "5": 1.83
+   "5": 1.831
   },
   "meaning": "weight<1 means that star is over-represented in our sample, so each review counts for less"
  },
  "corpus_by_voice": {
-  "uc_customer": 17208,
-  "out_of_scope_instahelp": 1028,
-  "need_talk": 32476,
-  "switcher_signal": 129,
+  "uc_customer": 17244,
+  "out_of_scope_instahelp": 1030,
+  "need_talk": 33104,
+  "switcher_signal": 130,
   "out_of_scope_off_topic": 379,
   "company": 520
  },
  "corpus_by_source": {
-  "play_store": 17856,
-  "competitor_play": 32010,
+  "play_store": 17892,
+  "competitor_play": 32641,
   "reddit": 1121,
   "trustpilot": 216,
   "unknown_pending": 2,
   "linkedin": 15,
   "investor_doc": 520
  },
- "total": 51740
+ "total": 52407
 }

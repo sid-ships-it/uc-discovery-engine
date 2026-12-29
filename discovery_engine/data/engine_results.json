@@ -91,7 +91,7 @@
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 679,
+    "uc_items": 680,
     "weighted_pct_all": 1.0,
     "weighted_pct_when_nothing_went_wrong": 0.48
    },
@@ -101,7 +101,7 @@
     "weighted_pct_when_nothing_went_wrong": 0.02
    },
    "trigger_guests_event": {
-    "uc_items": 39,
+    "uc_items": 40,
     "weighted_pct_all": 0.05,
     "weighted_pct_when_nothing_went_wrong": 0.02
    },
@@ -174,7 +174,7 @@
     "AC": 0.9,
     "deep/bathroom cleaning": 1.2,
     "salon": 0.8,
-    "n": 953
+    "n": 989
    }
   }
  }
