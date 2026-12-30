@@ -50,7 +50,7 @@
    },
    "other": {
     "raw_pct": 8.4,
-    "weighted_pct": 4.6
+    "weighted_pct": 4.7
    },
    "praise (pro or platform)": {
     "raw_pct": 55.3,
@@ -82,16 +82,16 @@
    },
    "praise_specific_pro": {
     "uc_items": 41,
-    "weighted_pct_all": 0.43,
+    "weighted_pct_all": 0.42,
     "weighted_pct_when_nothing_went_wrong": 0.45
    },
    "expect_warranty_redo": {
-    "uc_items": 372,
+    "uc_items": 373,
     "weighted_pct_all": 0.32,
     "weighted_pct_when_nothing_went_wrong": 0.1
    },
    "trigger_breakdown": {
-    "uc_items": 680,
+    "uc_items": 683,
     "weighted_pct_all": 1.0,
     "weighted_pct_when_nothing_went_wrong": 0.48
    },
@@ -174,7 +174,7 @@
     "AC": 0.9,
     "deep/bathroom cleaning": 1.2,
     "salon": 0.8,
-    "n": 989
+    "n": 1009
    }
   }
  }

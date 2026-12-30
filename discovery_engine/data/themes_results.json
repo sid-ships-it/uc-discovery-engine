@@ -1,22 +1,22 @@
 {
  "n": {
-  "uc_customer": 17244,
-  "uc_play": 16910
+  "uc_customer": 17264,
+  "uc_play": 16930
  },
  "themes": [
   {
    "theme": "Support / chatbot",
-   "uc_items": 1592,
+   "uc_items": 1593,
    "raw_pct": 8.92,
    "weighted_pct": 1.55,
    "pct_matches_4_5_star": 5.6
   },
   {
    "theme": "Price / expensive",
-   "uc_items": 447,
-   "raw_pct": 2.58,
-   "weighted_pct": 1.02,
-   "pct_matches_4_5_star": 19.5
+   "uc_items": 449,
+   "raw_pct": 2.59,
+   "weighted_pct": 1.03,
+   "pct_matches_4_5_star": 19.6
   },
   {
    "theme": "Praise for a named/specific pro",
@@ -35,7 +35,7 @@
   {
    "theme": "Refund / cancellation fee",
    "uc_items": 690,
-   "raw_pct": 3.81,
+   "raw_pct": 3.8,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.6
   },
@@ -50,7 +50,7 @@
    "theme": "Recurring / regular use",
    "uc_items": 192,
    "raw_pct": 1.03,
-   "weighted_pct": 0.49,
+   "weighted_pct": 0.48,
    "pct_matches_4_5_star": 22.9
   },
   {
@@ -76,7 +76,7 @@
   },
   {
    "theme": "Poor or incomplete work",
-   "uc_items": 289,
+   "uc_items": 290,
    "raw_pct": 1.62,
    "weighted_pct": 0.17,
    "pct_matches_4_5_star": 1.5
@@ -91,14 +91,14 @@
   {
    "theme": "Pro skill / training",
    "uc_items": 112,
-   "raw_pct": 0.62,
+   "raw_pct": 0.61,
    "weighted_pct": 0.08,
    "pct_matches_4_5_star": 2.9
   },
   {
    "theme": "Go direct to the pro",
    "uc_items": 13,
-   "raw_pct": 0.07,
+   "raw_pct": 0.06,
    "weighted_pct": 0.01,
    "pct_matches_4_5_star": 0.0
   }
@@ -124,8 +124,8 @@
   },
   {
    "where": "Another app",
-   "need_talk": 397,
-   "competitor_reviews_mentioning_uc": 19,
+   "need_talk": 398,
+   "competitor_reviews_mentioning_uc": 22,
    "uc_customers": 156
   },
   {
@@ -194,14 +194,14 @@
    "Recurring / regular use": 0.9
   },
   "appliance repair": {
-   "items": 694,
+   "items": 696,
    "No-show / late / pro cancelled": 8.2,
-   "Poor or incomplete work": 3.2,
+   "Poor or incomplete work": 3.3,
    "Damage during service": 8.8,
-   "Overcharging / upsell / parts": 6.1,
+   "Overcharging / upsell / parts": 6.0,
    "Support / chatbot": 28.0,
    "Refund / cancellation fee": 6.3,
-   "Pro behaviour (rude/unprofessional)": 6.1,
+   "Pro behaviour (rude/unprofessional)": 6.0,
    "Safety / trust in the home": 2.6,
    "Pro skill / training": 1.9,
    "Price / expensive": 2.3,
@@ -211,14 +211,14 @@
    "Recurring / regular use": 1.7
   },
   "plumber/electrician/carpenter": {
-   "items": 349,
+   "items": 351,
    "No-show / late / pro cancelled": 7.4,
    "Poor or incomplete work": 4.3,
-   "Damage during service": 7.2,
+   "Damage during service": 7.1,
    "Overcharging / upsell / parts": 5.4,
    "Support / chatbot": 12.3,
    "Refund / cancellation fee": 12.0,
-   "Pro behaviour (rude/unprofessional)": 7.2,
+   "Pro behaviour (rude/unprofessional)": 7.1,
    "Safety / trust in the home": 2.0,
    "Pro skill / training": 4.0,
    "Price / expensive": 4.0,
