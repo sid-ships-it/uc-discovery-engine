@@ -35,7 +35,7 @@
     "weighted_pct": 0.1
    },
    "yes": {
-    "raw_pct": 37.1,
+    "raw_pct": 37.0,
     "weighted_pct": 7.9
    }
   },
@@ -50,7 +50,7 @@
    },
    "other": {
     "raw_pct": 8.4,
-    "weighted_pct": 4.7
+    "weighted_pct": 4.6
    },
    "praise (pro or platform)": {
     "raw_pct": 55.3,
@@ -113,7 +113,7 @@
    "turned_local": {
     "uc_items": 69,
     "weighted_pct_all": 0.07,
-    "weighted_pct_when_nothing_went_wrong": 0.04
+    "weighted_pct_when_nothing_went_wrong": 0.03
    },
    "turned_society": {
     "uc_items": 23,
@@ -174,7 +174,7 @@
     "AC": 0.9,
     "deep/bathroom cleaning": 1.2,
     "salon": 0.8,
-    "n": 1009
+    "n": 1034
    }
   }
  }

@@ -1,21 +1,21 @@
 {
  "n": {
-  "uc_customer": 17264,
-  "uc_play": 16930
+  "uc_customer": 17289,
+  "uc_play": 16955
  },
  "themes": [
   {
    "theme": "Support / chatbot",
    "uc_items": 1593,
-   "raw_pct": 8.92,
-   "weighted_pct": 1.55,
+   "raw_pct": 8.91,
+   "weighted_pct": 1.54,
    "pct_matches_4_5_star": 5.6
   },
   {
    "theme": "Price / expensive",
    "uc_items": 449,
    "raw_pct": 2.59,
-   "weighted_pct": 1.03,
+   "weighted_pct": 1.02,
    "pct_matches_4_5_star": 19.6
   },
   {
@@ -28,14 +28,14 @@
   {
    "theme": "No-show / late / pro cancelled",
    "uc_items": 701,
-   "raw_pct": 3.89,
+   "raw_pct": 3.88,
    "weighted_pct": 0.67,
    "pct_matches_4_5_star": 5.8
   },
   {
    "theme": "Refund / cancellation fee",
-   "uc_items": 690,
-   "raw_pct": 3.8,
+   "uc_items": 692,
+   "raw_pct": 3.81,
    "weighted_pct": 0.52,
    "pct_matches_4_5_star": 3.6
   },
@@ -112,7 +112,7 @@
   },
   {
    "where": "Society / WhatsApp / building group",
-   "need_talk": 103,
+   "need_talk": 105,
    "competitor_reviews_mentioning_uc": 2,
    "uc_customers": 31
   },
@@ -124,7 +124,7 @@
   },
   {
    "where": "Another app",
-   "need_talk": 398,
+   "need_talk": 399,
    "competitor_reviews_mentioning_uc": 22,
    "uc_customers": 156
   },
@@ -160,10 +160,10 @@
    "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1212,
+   "items": 1214,
    "No-show / late / pro cancelled": 8.2,
-   "Poor or incomplete work": 5.9,
-   "Damage during service": 7.8,
+   "Poor or incomplete work": 5.8,
+   "Damage during service": 7.7,
    "Overcharging / upsell / parts": 2.6,
    "Support / chatbot": 12.0,
    "Refund / cancellation fee": 7.6,
