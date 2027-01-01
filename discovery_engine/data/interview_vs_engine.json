@@ -11,7 +11,7 @@
    "5": 10
   },
   "share_of_play_matches_4_5_star_pct": 5.6,
-  "need_talk_items": 171,
+  "need_talk_items": 172,
   "switcher_items": 16,
   "quotes": [
    {
@@ -38,7 +38,7 @@
  },
  "I2 pro offers direct contact / go direct": {
   "uc_items_raw": 47,
-  "uc_play_raw_share_pct": 0.25,
+  "uc_play_raw_share_pct": 0.24,
   "uc_play_weighted_share_pct": 0.05,
   "play_matches_by_star": {
    "1": 31,
@@ -74,18 +74,18 @@
   ]
  },
  "I3 no-show / pro busy with another booking": {
-  "uc_items_raw": 218,
-  "uc_play_raw_share_pct": 1.44,
+  "uc_items_raw": 219,
+  "uc_play_raw_share_pct": 1.45,
   "uc_play_weighted_share_pct": 0.19,
   "play_matches_by_star": {
-   "1": 213,
+   "1": 214,
    "2": 29,
    "3": 9,
    "4": 7,
    "5": 1
   },
   "share_of_play_matches_4_5_star_pct": 3.1,
-  "need_talk_items": 148,
+  "need_talk_items": 150,
   "switcher_items": 6,
   "quotes": [
    {
@@ -122,7 +122,7 @@
    "5": 5
   },
   "share_of_play_matches_4_5_star_pct": 7.1,
-  "need_talk_items": 44,
+  "need_talk_items": 46,
   "switcher_items": 0,
   "quotes": [
    {

@@ -1,7 +1,7 @@
 {
  "loaded_by_source": {
-  "play_store": 18103,
-  "competitor_play": 34321,
+  "play_store": 18134,
+  "competitor_play": 35180,
   "reddit": 1136,
   "trustpilot": 216,
   "unknown_pending": 2,
@@ -13,7 +13,7 @@
   "reddit: research-recruitment thread": 4,
   "manual: superseded by full Trustpilot set": 14,
   "manual: platform AI summary (not customer voice)": 6,
-  "empty text": 326,
+  "empty text": 328,
   "duplicate text (play_store)": 4,
   "duplicate text (reddit)": 15,
   "duplicate text (investor_doc)": 12
@@ -42,26 +42,26 @@
    "2": 0.07,
    "3": 0.19,
    "4": 1.546,
-   "5": 1.831
+   "5": 1.83
   },
   "meaning": "weight<1 means that star is over-represented in our sample, so each review counts for less"
  },
  "corpus_by_voice": {
-  "uc_customer": 17289,
+  "uc_customer": 17320,
   "out_of_scope_instahelp": 1034,
-  "need_talk": 34613,
+  "need_talk": 35470,
   "switcher_signal": 133,
   "out_of_scope_off_topic": 379,
   "company": 520
  },
  "corpus_by_source": {
-  "play_store": 17940,
-  "competitor_play": 34154,
+  "play_store": 17971,
+  "competitor_play": 35011,
   "reddit": 1121,
   "trustpilot": 216,
   "unknown_pending": 2,
   "linkedin": 15,
   "investor_doc": 520
  },
- "total": 53968
+ "total": 54856
 }
