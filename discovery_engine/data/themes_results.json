@@ -1,15 +1,15 @@
 {
  "n": {
-  "uc_customer": 17320,
-  "uc_play": 16986
+  "uc_customer": 17335,
+  "uc_play": 17001
  },
  "themes": [
   {
    "theme": "Support / chatbot",
-   "uc_items": 1595,
-   "raw_pct": 8.9,
-   "weighted_pct": 1.54,
-   "pct_matches_4_5_star": 5.6
+   "uc_items": 1597,
+   "raw_pct": 8.91,
+   "weighted_pct": 1.55,
+   "pct_matches_4_5_star": 5.7
   },
   {
    "theme": "Price / expensive",
@@ -27,7 +27,7 @@
   },
   {
    "theme": "No-show / late / pro cancelled",
-   "uc_items": 703,
+   "uc_items": 704,
    "raw_pct": 3.89,
    "weighted_pct": 0.68,
    "pct_matches_4_5_star": 5.9
@@ -48,22 +48,22 @@
   },
   {
    "theme": "Recurring / regular use",
-   "uc_items": 192,
-   "raw_pct": 1.03,
-   "weighted_pct": 0.48,
-   "pct_matches_4_5_star": 22.9
+   "uc_items": 193,
+   "raw_pct": 1.04,
+   "weighted_pct": 0.49,
+   "pct_matches_4_5_star": 23.3
   },
   {
    "theme": "Overcharging / upsell / parts",
    "uc_items": 314,
-   "raw_pct": 1.77,
+   "raw_pct": 1.76,
    "weighted_pct": 0.35,
    "pct_matches_4_5_star": 7.0
   },
   {
    "theme": "Damage during service",
    "uc_items": 323,
-   "raw_pct": 1.67,
+   "raw_pct": 1.66,
    "weighted_pct": 0.32,
    "pct_matches_4_5_star": 6.7
   },
@@ -112,7 +112,7 @@
   },
   {
    "where": "Society / WhatsApp / building group",
-   "need_talk": 107,
+   "need_talk": 109,
    "competitor_reviews_mentioning_uc": 2,
    "uc_customers": 32
   },
@@ -126,7 +126,7 @@
    "where": "Another app",
    "need_talk": 400,
    "competitor_reviews_mentioning_uc": 22,
-   "uc_customers": 156
+   "uc_customers": 157
   },
   {
    "where": "Brand's own service centre",
@@ -160,12 +160,12 @@
    "Recurring / regular use": 4.8
   },
   "cleaning": {
-   "items": 1215,
+   "items": 1216,
    "No-show / late / pro cancelled": 8.1,
    "Poor or incomplete work": 5.8,
    "Damage during service": 7.7,
-   "Overcharging / upsell / parts": 2.6,
-   "Support / chatbot": 12.0,
+   "Overcharging / upsell / parts": 2.5,
+   "Support / chatbot": 12.1,
    "Refund / cancellation fee": 7.6,
    "Pro behaviour (rude/unprofessional)": 6.4,
    "Safety / trust in the home": 2.1,
@@ -174,7 +174,7 @@
    "Same pro / continuity": 0.8,
    "Go direct to the pro": 0.2,
    "Praise for a named/specific pro": 1.5,
-   "Recurring / regular use": 4.3
+   "Recurring / regular use": 4.4
   },
   "AC": {
    "items": 808,
